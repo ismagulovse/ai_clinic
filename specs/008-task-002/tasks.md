@@ -1,7 +1,7 @@
 # Tasks: TASK-002 — серверная регистрация пациента
 
 **Source:** [TASK-002](../../Lab-3/Задачи/TASK-002.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependencies:** TASK-001, TASK-050 завершены. [Spec](spec.md) · [Impact](impact.md) · [Plan](plan.md) · [Contract](contracts/registration-server.md) · [Quickstart](quickstart.md).
-**Status:** план утверждён; реализация, проверки и независимое ревью PASS выполнены, студент принял TASK-002 2026-12-05; слияние разрешено.
+**Status:** план утверждён; реализация, проверки, ревью PASS и приёмка выполнены, ветка слита в `main` 2026-12-05.
 
 ## Phase 1 — решение и серверный ввод
 
