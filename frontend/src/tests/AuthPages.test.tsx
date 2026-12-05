@@ -16,7 +16,7 @@ it('requires login and password, shows a generic credential error, then opens th
   vi.mocked(login).mockResolvedValueOnce({ kind: 'unauthorized' }).mockResolvedValueOnce({ kind: 'ok', value: 'account' });
   vi.mocked(session).mockResolvedValue({ kind: 'ok', value: { role: 'patient', must_change_initial_password: false } });
   vi.mocked(identity).mockResolvedValue({ kind: 'ok', value: { user_id: 7, role: 'patient' } });
-  render(<App />);
+  render(<App demoVerifier={null} />);
   fireEvent.click(screen.getByRole('button', { name: 'Войти' }));
   expect(login).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('Логин'), { target: { value: 'patient' } });
@@ -35,7 +35,7 @@ it('shows initial password change only after a limited session and clears passwo
   vi.mocked(session).mockResolvedValue({ kind: 'ok', value: { role: 'doctor', must_change_initial_password: true } });
   vi.mocked(changeInitialPassword).mockResolvedValueOnce('invalid').mockResolvedValueOnce('ok');
   vi.mocked(identity).mockResolvedValue({ kind: 'ok', value: { user_id: 8, role: 'doctor' } });
-  render(<App />);
+  render(<App demoVerifier={null} />);
   fireEvent.change(screen.getByLabelText('Логин'), { target: { value: 'doctor' } });
   fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: 'initial' } });
   fireEvent.click(screen.getByRole('button', { name: 'Войти' }));
@@ -64,7 +64,7 @@ it('hides identity before verification and after logout, including browser back'
   vi.mocked(identity).mockReturnValueOnce(new Promise((done) => { resolve = done; })).mockResolvedValueOnce({ kind: 'unauthorized' });
   vi.mocked(logout).mockResolvedValue(true);
   window.history.replaceState({}, '', '/account');
-  render(<App />);
+  render(<App demoVerifier={null} />);
   expect(screen.queryByText('Учётная запись № 9')).toBeNull();
   resolve({ kind: 'ok', value: { user_id: 9, role: 'patient' } });
   expect(await screen.findByText('Учётная запись № 9')).toBeTruthy();
@@ -80,7 +80,7 @@ it('hides identity before verification and after logout, including browser back'
 it('redirects a limited session away from the account before showing any identity', async () => {
   window.history.replaceState({}, '', '/account');
   vi.mocked(session).mockResolvedValue({ kind: 'ok', value: { role: 'admin', must_change_initial_password: true } });
-  render(<App />);
+  render(<App demoVerifier={null} />);
   expect(await screen.findByRole('heading', { name: 'Смена начального пароля' })).toBeTruthy();
   expect(identity).not.toHaveBeenCalled();
   expect(screen.queryByText(/Учётная запись/)).toBeNull();
