@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchHealth, type HealthState } from './api/health';
 import { HealthStatus } from './components/HealthStatus';
+import { ConsentPage } from './consents/ConsentPage';
 import { RegistrationPage } from './registration/RegistrationPage';
 
 function StatusPage() {
@@ -43,5 +44,7 @@ function StatusPage() {
 }
 
 export default function App() {
-  return window.location.pathname === '/register' ? <RegistrationPage /> : <StatusPage />;
+  if (window.location.pathname === '/register') return <RegistrationPage />;
+  if (window.location.pathname === '/consents') return <ConsentPage />;
+  return <StatusPage />;
 }
