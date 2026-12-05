@@ -67,3 +67,9 @@ uv run ruff check .
 ```
 
 Integration requires `TEST_DATABASE_URL` in the environment or local `.env`. Both URLs must use `mysql+pymysql`; the test URL must identify a separate host/port/database and name a database ending `_test`. Different credentials or query parameters do not make one database separate. The guard runs before any integration connection. Create the test database and grant a test-only account access before running the test. Missing or invalid configuration fails the test. Run the first integration command against the real test MySQL, stop that same MySQL instance externally, and run `integration_down` with the unchanged URL to verify HTTP 503. This check creates no clinic tables or medical data.
+
+## Medical history schema (TASK-052)
+
+Revision `006_medical_history` follows `005_auth_session` and adds `visit`, `visit_service`, `lab_result`, `visit_diagnosis`, `prescription`, `medical_document`, `review`, and `deletion_operation`. It creates no clinical API or file storage. `DECIMAL(20,8)` keeps educational measurements exact; document version links stay within one visit and kind. MySQL triggers keep deletion snapshots and their journal row immutable. The later clinical and deletion tasks must enforce permissions, document content immutability, version acyclicity and operation transitions.
+
+To test the migration, provide an **empty, disposable** database whose name ends in `_test`, set `TEST_DATABASE_URL` to it and `TASK052_DEDICATED_TEST_DB=1`, and keep `DATABASE_URL` pointed elsewhere. From `backend/`, run `uv run pytest -q tests/integration/test_medical_migrations.py`. The test migrates through `005` with fictional rows, applies `006`, checks constraints/triggers and clears only its dedicated database. It refuses a nonempty database. The database account needs permission to create MySQL triggers; a binary-logged test MySQL needs `log_bin_trust_function_creators=1` or equivalent privilege.
