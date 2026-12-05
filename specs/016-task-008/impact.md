@@ -1,12 +1,12 @@
-# TASK-008 — анализ влияния (предварительный)
+# TASK-008 — анализ влияния
 
-**Источник:** [TASK-008](../../Lab-3/Задачи/TASK-008.md), ТЗ таблица 8 п. 1.5 и п. 4.1.5; `Lab-2/planning/decisions.md` Q03; рабочий ADR-005. Прямая зависимость — TASK-007. На базе `main` `4177f44` парольного сеанса ещё нет: план TASK-007 утверждён студентом, реализация и приёмка ожидаются. Этот пакет не разрешает код.
+**Источник:** [TASK-008](../../Lab-3/Задачи/TASK-008.md), ТЗ таблица 8 п. 1.5 и п. 4.1.5; `Lab-2/planning/decisions.md` Q03; рабочий ADR-005. Прямая зависимость — TASK-007, принятая и слитая в `main` (`6e35326`) до реализации TASK-008. План TASK-008 утверждён студентом до изменений кода.
 
 ## Затронутые части
 
-Шаблон и заменяемый интерфейс располагаются в React/TypeScript клиенте рядом с будущими `LoginPage` и `ChangePasswordPage` TASK-007. Отдельный демонстрационный адаптер работает только в памяти браузера, без внешнего API. Серверные маршруты `/api/access/login`, `/session`, `/me`, `/change-initial-password`, `/logout` и таблицы сеанса не меняются. Модуль «Доступ» при последующем подключении реального фактора получит иной адаптер, но это отдельное решение и новая задача.
+Шаблон и заменяемый интерфейс располагаются в React/TypeScript клиенте рядом с действующими `LoginPage` и `ChangePasswordPage` TASK-007. Отдельный демонстрационный адаптер работает только в памяти браузера, без внешнего API. Серверные маршруты `/api/access/login`, `/session`, `/me`, `/change-initial-password`, `/logout` и таблицы сеанса не меняются. Модуль «Доступ» при последующем подключении реального фактора получит иной адаптер, но это отдельное решение и новая задача.
 
-Предполагаемые файлы: `frontend/src/auth/TwoFactorDemoPage.tsx`, `frontend/src/auth/twoFactorVerifier.ts`, `frontend/src/auth/demoTwoFactorVerifier.ts`, тесты в `frontend/src/tests/`, маршрут в `frontend/src/App.tsx`, краткое описание интерфейса/учебной границы в `docs/current/` или frontend README, журнал `.ai-log/TASK-008.md`. Точные пути сверить после принятия TASK-007; общие `App.tsx` и auth-UI требуют последовательной работы после неё.
+Файлы: `frontend/src/auth/TwoFactorDemoPage.tsx`, `frontend/src/auth/twoFactorVerifier.ts`, `frontend/src/auth/demoTwoFactorVerifier.ts`, тесты в `frontend/src/tests/`, маршрут в `frontend/src/App.tsx`, описание интерфейса/учебной границы в `frontend/README.md` и `specs/016-task-008/contracts/`, журнал `.ai-log/TASK-008.md`. Реализация началась после принятия TASK-007; её auth-UI не менялся.
 
 ## Интерфейсы и данные
 

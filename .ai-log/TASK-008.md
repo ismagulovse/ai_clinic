@@ -30,7 +30,7 @@ TASK-007/008/062; принятые spec и auth-контракт TASK-007; `Lab-
 
 ## Изменённые файлы
 
-До кода отдельным коммитом зафиксированы принятие TASK-007 и разрешение на реализацию. Затем изменены `frontend/src/App.tsx`, `frontend/src/auth/{TwoFactorDemoPage.tsx,twoFactorVerifier.ts,demoTwoFactorVerifier.ts}`, `frontend/src/tests/{TwoFactorDemoPage.test.tsx,AuthPages.test.tsx}`, `frontend/README.md`, `specs/016-task-008/contracts/two-factor-verifier.md`, `specs/016-task-008/tasks.md`, этот журнал. Сервер, миграции, `Lab-2/` и `Lab-3/Задачи/` не изменялись.
+До кода отдельным коммитом зафиксированы принятие TASK-007 и разрешение на реализацию. Затем изменены `frontend/src/App.tsx`, `frontend/src/auth/{TwoFactorDemoPage.tsx,twoFactorVerifier.ts,demoTwoFactorVerifier.ts}`, `frontend/src/tests/{TwoFactorDemoPage.test.tsx,AuthPages.test.tsx}`, `frontend/README.md`, `specs/016-task-008/{impact.md,contracts/two-factor-verifier.md,tasks.md}`, этот журнал. Сервер, миграции, `Lab-2/` и `Lab-3/Задачи/` не изменялись.
 
 ## Результаты сборки и тестов
 
@@ -47,11 +47,11 @@ TASK-007/008/062; принятые spec и auth-контракт TASK-007; `Lab-
 
 ## Замечания независимого рецензента
 
-Ожидается независимое ревью другим агентом.
+Предварительное независимое ревью другого агента: PASS, замечаний P1/P2 нет. Редакционное замечание: в `specs/016-task-008/impact.md` оставались старые статус TASK-007 и commit `4177f44`; описание обновлено на принятую `main` `6e35326`. Окончательная проверка после живого интеграционного прогона ожидается.
 
 ## Принятые и отклонённые замечания
 
-Нет.
+Существенных замечаний для решения студента нет. Редакционное уточнение принято и выполнено без изменения кода или критериев.
 
 ## Итоговый результат
 
