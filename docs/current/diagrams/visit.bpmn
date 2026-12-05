@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Visit_Lab4" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_Visit" name="Приём и фактическая неявка — учебная версия" isExecutable="false">
+    <bpmn:startEvent id="Start_Visit" name="Наступило время записи">
+      <bpmn:outgoing>V_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Patient_Arrived" name="Пациент пришёл?" default="V_No">
+      <bpmn:incoming>V_1</bpmn:incoming>
+      <bpmn:outgoing>V_Yes</bpmn:outgoing>
+      <bpmn:outgoing>V_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Lock_For_Visit" name="Заблокировать запись и проверить действующее состояние">
+      <bpmn:incoming>V_Yes</bpmn:incoming>
+      <bpmn:outgoing>V_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Start_Care" name="Начать приём и открыть врачу карту">
+      <bpmn:incoming>V_2</bpmn:incoming>
+      <bpmn:outgoing>V_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Document_Care" name="Провести приём и записать результат">
+      <bpmn:incoming>V_3</bpmn:incoming>
+      <bpmn:outgoing>V_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Complete_Care" name="Завершить визит и закрыть доступ по записи">
+      <bpmn:incoming>V_4</bpmn:incoming>
+      <bpmn:outgoing>V_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Completed" name="Приём завершён">
+      <bpmn:incoming>V_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Wait_15" name="Прошло 15 минут после начала">
+      <bpmn:incoming>V_No</bpmn:incoming>
+      <bpmn:outgoing>V_6</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Lock_For_NoShow" name="Заблокировать запись и проверить отсутствие начатого визита">
+      <bpmn:incoming>V_6</bpmn:incoming>
+      <bpmn:outgoing>V_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Can_NoShow" name="Приём ещё не начат?" default="V_AlreadyStarted" />
+    <bpmn:serviceTask id="Mark_NoShow" name="Отметить фактическую неявку и закрыть доступ">
+      <bpmn:incoming>V_NoShowAllowed</bpmn:incoming>
+      <bpmn:outgoing>V_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_NoShow" name="Неявка подтверждена">
+      <bpmn:incoming>V_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_CareContinues" name="Неявка не отмечена; приём продолжается" />
+    <bpmn:sequenceFlow id="V_1" sourceRef="Start_Visit" targetRef="Patient_Arrived" />
+    <bpmn:sequenceFlow id="V_Yes" name="Да" sourceRef="Patient_Arrived" targetRef="Lock_For_Visit">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${arrived}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="V_No" name="Нет" sourceRef="Patient_Arrived" targetRef="Wait_15" />
+    <bpmn:sequenceFlow id="V_2" sourceRef="Lock_For_Visit" targetRef="Start_Care" />
+    <bpmn:sequenceFlow id="V_3" sourceRef="Start_Care" targetRef="Document_Care" />
+    <bpmn:sequenceFlow id="V_4" sourceRef="Document_Care" targetRef="Complete_Care" />
+    <bpmn:sequenceFlow id="V_5" sourceRef="Complete_Care" targetRef="End_Completed" />
+    <bpmn:sequenceFlow id="V_6" sourceRef="Wait_15" targetRef="Lock_For_NoShow" />
+    <bpmn:sequenceFlow id="V_7" sourceRef="Lock_For_NoShow" targetRef="Can_NoShow" />
+    <bpmn:sequenceFlow id="V_NoShowAllowed" name="Да" sourceRef="Can_NoShow" targetRef="Mark_NoShow">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${notStarted}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="V_AlreadyStarted" name="Нет" sourceRef="Can_NoShow" targetRef="End_CareContinues" />
+    <bpmn:sequenceFlow id="V_8" sourceRef="Mark_NoShow" targetRef="End_NoShow" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_Visit">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_Visit" bpmnElement="Process_Visit">
+      <bpmndi:BPMNShape id="Start_Visit_di" bpmnElement="Start_Visit">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Patient_Arrived_di" bpmnElement="Patient_Arrived" isMarkerVisible="true">
+        <dc:Bounds x="200" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lock_For_Visit_di" bpmnElement="Lock_For_Visit">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Care_di" bpmnElement="Start_Care">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Document_Care_di" bpmnElement="Document_Care">
+        <dc:Bounds x="725" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_Care_di" bpmnElement="Complete_Care">
+        <dc:Bounds x="875" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Completed_di" bpmnElement="End_Completed">
+        <dc:Bounds x="1057" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_15_di" bpmnElement="Wait_15">
+        <dc:Bounds x="357" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lock_For_NoShow_di" bpmnElement="Lock_For_NoShow">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mark_NoShow_di" bpmnElement="Mark_NoShow">
+        <dc:Bounds x="725" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoShow_di" bpmnElement="End_NoShow">
+        <dc:Bounds x="907" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="V_1_di" bpmnElement="V_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="200" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_Yes_di" bpmnElement="V_Yes">
+        <di:waypoint x="250" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_No_di" bpmnElement="V_No">
+        <di:waypoint x="225" y="95" />
+        <di:waypoint x="225" y="210" />
+        <di:waypoint x="357" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_2_di" bpmnElement="V_2">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_3_di" bpmnElement="V_3">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="725" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_4_di" bpmnElement="V_4">
+        <di:waypoint x="825" y="70" />
+        <di:waypoint x="875" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_5_di" bpmnElement="V_5">
+        <di:waypoint x="975" y="70" />
+        <di:waypoint x="1057" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_6_di" bpmnElement="V_6">
+        <di:waypoint x="393" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_7_di" bpmnElement="V_7">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_8_di" bpmnElement="V_8">
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="907" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Can_NoShow_di" bpmnElement="Can_NoShow">
+        <dc:Bounds x="625" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_CareContinues_di" bpmnElement="End_CareContinues">
+        <dc:Bounds x="725" y="258" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="V_NoShowAllowed_di" bpmnElement="V_NoShowAllowed">
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="725" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="V_AlreadyStarted_di" bpmnElement="V_AlreadyStarted">
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="700" y="210" />
+        <di:waypoint x="700" y="276" />
+        <di:waypoint x="725" y="276" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

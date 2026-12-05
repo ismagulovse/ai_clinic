@@ -1,0 +1,41 @@
+<mxfile host="app.diagrams.net" modified="2026-12-05T00:00:00.000Z" agent="Codex" version="24.0.0" type="device">
+  <diagram id="lab4-use-cases" name="Учебная версия">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="system" value="АС «Клиника», учебная версия" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;fillColor=#f8fbff;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="210" y="20" width="820" height="720" as="geometry"/></mxCell>
+        <mxCell id="patient" value="Пациент" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1"><mxGeometry x="60" y="130" width="40" height="80" as="geometry"/></mxCell>
+        <mxCell id="doctor" value="Врач" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1"><mxGeometry x="60" y="360" width="40" height="80" as="geometry"/></mxCell>
+        <mxCell id="admin" value="Администратор" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1"><mxGeometry x="60" y="580" width="40" height="80" as="geometry"/></mxCell>
+        <mxCell id="register" value="Самостоятельно зарегистрироваться" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="55" y="65" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="consent" value="Подписать три обязательных согласия" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="310" y="65" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="login" value="Войти по паролю" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="565" y="65" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="book" value="Записаться на услугу выбранного врача" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="55" y="180" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="cancel" value="Отменить запись за 60 минут или ранее" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="310" y="180" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="late" value="Сообщить об ожидаемой неявке позже" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="565" y="180" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="history" value="Просмотреть свою историю" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1f5fe;" vertex="1" parent="system"><mxGeometry x="55" y="295" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="care" value="Провести приём по своей записи" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="system"><mxGeometry x="310" y="295" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="no_show" value="Отметить неявку через 15 минут" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="system"><mxGeometry x="565" y="295" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="create_staff" value="Создать сотрудника" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" vertex="1" parent="system"><mxGeometry x="55" y="410" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="schedule" value="Управлять расписанием" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" vertex="1" parent="system"><mxGeometry x="310" y="410" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="import" value="Загрузить анализы в активный визит" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" vertex="1" parent="system"><mxGeometry x="565" y="410" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="note" value="2FA — шаблон; страховой API и SMS — учебные адаптеры без реального обмена" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="system"><mxGeometry x="100" y="545" width="620" height="65" as="geometry"/></mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="patient" target="register" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="patient" target="consent" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="patient" target="login" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="patient" target="book" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="patient" target="cancel" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="patient" target="late" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="patient" target="history" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="doctor" target="login" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="doctor" target="care" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="doctor" target="no_show" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="admin" target="login" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="admin" target="create_staff" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="admin" target="schedule" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="admin" target="import" style="endArrow=none;html=1;"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

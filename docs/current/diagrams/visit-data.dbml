@@ -1,0 +1,157 @@
+Table patient {
+  patient_id bigint [pk, not null]
+  patient_number varchar [not null, unique]
+  user_id bigint [not null, unique]
+  full_name varchar [not null]
+  birth_date date [not null]
+  phone varchar
+  email varchar
+  archived_at datetime
+}
+
+Table doctor {
+  doctor_id bigint [pk, not null]
+  user_id bigint [not null, unique]
+  full_name varchar [not null]
+  specialty varchar [not null]
+  archived_at datetime
+}
+
+Table schedule_slot {
+  slot_id bigint [pk, not null]
+  doctor_id bigint [not null]
+  starts_at datetime [not null]
+  ends_at datetime [not null]
+  is_open boolean [not null]
+
+  indexes {
+    (doctor_id, starts_at) [unique]
+  }
+
+}
+
+Table appointment {
+  appointment_id bigint [pk, not null]
+  patient_id bigint [not null]
+  slot_id bigint [not null]
+  service_id bigint [not null]
+  policy_id bigint
+  status varchar [not null]
+  reason text
+  late_notice_at datetime
+  policy_status_at_booking varchar
+  policy_checked_at datetime
+  created_at datetime [not null]
+  archived_at datetime
+
+}
+
+Table visit {
+  visit_id bigint [pk, not null]
+  appointment_id bigint [not null, unique]
+  actual_started_at datetime [not null]
+  actual_ended_at datetime
+  clinical_notes text
+  archived_at datetime
+}
+
+Table service {
+  service_id bigint [pk, not null]
+  code varchar [not null, unique]
+  name varchar [not null]
+  kind varchar [not null]
+  default_analyte_code varchar
+  archived_at datetime
+}
+
+Table doctor_service {
+  doctor_id bigint [not null]
+  service_id bigint [not null]
+
+  indexes {
+    (doctor_id, service_id) [pk]
+  }
+}
+
+Table visit_service {
+  visit_service_id bigint [pk, not null]
+  visit_id bigint [not null]
+  service_id bigint [not null]
+  performed_at datetime [not null]
+
+}
+
+Table lab_result {
+  result_id bigint [pk, not null]
+  visit_service_id bigint [not null]
+  analyte_code varchar [not null]
+  result_value decimal [not null]
+  result_unit varchar [not null]
+  collected_on date [not null]
+  recorded_at datetime [not null]
+
+  indexes {
+    (visit_service_id, analyte_code, collected_on) [unique]
+  }
+}
+
+Table visit_diagnosis {
+  diagnosis_id bigint [pk, not null]
+  visit_id bigint [not null]
+  diagnosis_code varchar
+  diagnosis_text text [not null]
+  is_primary boolean [not null]
+
+}
+
+Table prescription {
+  prescription_id bigint [pk, not null]
+  visit_id bigint [not null]
+  medication_name varchar [not null]
+  dosage varchar [not null]
+  frequency varchar [not null]
+  duration varchar
+  instructions text
+}
+
+Table medical_document {
+  document_id bigint [pk, not null]
+  visit_id bigint [not null]
+  author_doctor_id bigint
+  supersedes_id bigint [unique]
+  kind varchar [not null, note: 'extract, prescription, referral']
+  status varchar [not null]
+  document_number varchar [unique]
+  issued_at datetime
+  file_ref varchar
+  signature_ref varchar
+
+
+}
+
+Table review {
+  review_id bigint [pk, not null]
+  visit_id bigint [not null, unique]
+  text text [not null]
+  rating integer
+  created_at datetime [not null]
+
+
+}
+
+Ref: schedule_slot.doctor_id > doctor.doctor_id [delete: restrict]
+Ref: appointment.patient_id > patient.patient_id [delete: restrict]
+Ref: appointment.slot_id > schedule_slot.slot_id [delete: restrict]
+Ref: appointment.service_id > service.service_id [delete: restrict]
+Ref: doctor_service.doctor_id > doctor.doctor_id [delete: restrict]
+Ref: doctor_service.service_id > service.service_id [delete: restrict]
+Ref: appointment.appointment_id - visit.appointment_id [delete: restrict]
+Ref: visit_service.visit_id > visit.visit_id [delete: restrict]
+Ref: visit_service.service_id > service.service_id [delete: restrict]
+Ref: lab_result.visit_service_id > visit_service.visit_service_id [delete: restrict]
+Ref: visit_diagnosis.visit_id > visit.visit_id [delete: restrict]
+Ref: prescription.visit_id > visit.visit_id [delete: restrict]
+Ref: medical_document.visit_id > visit.visit_id [delete: restrict]
+Ref: medical_document.author_doctor_id > doctor.doctor_id [delete: restrict]
+Ref: medical_document.document_id - medical_document.supersedes_id [delete: restrict]
+Ref: visit.visit_id - review.visit_id [delete: restrict]

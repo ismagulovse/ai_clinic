@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Booking_Lab4" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_Booking" name="Самостоятельная запись пациента — учебная версия" isExecutable="false">
+    <bpmn:startEvent id="Start_Booking" name="Пациент с аккаунтом открывает запись">
+      <bpmn:outgoing>B_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Choose_Service" name="Выбрать врача, его услугу и слот">
+      <bpmn:incoming>B_1</bpmn:incoming>
+      <bpmn:outgoing>B_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Check_Conditions" name="Проверить полис, согласия, услугу, слот и лимиты">
+      <bpmn:incoming>B_2</bpmn:incoming>
+      <bpmn:outgoing>B_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Booking_Allowed" name="Запись допустима?" default="B_No">
+      <bpmn:incoming>B_3</bpmn:incoming>
+      <bpmn:outgoing>B_Yes</bpmn:outgoing>
+      <bpmn:outgoing>B_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Save_Booking" name="Сохранить запись и задания уведомлений в транзакции">
+      <bpmn:incoming>B_Yes</bpmn:incoming>
+      <bpmn:outgoing>B_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:task id="Show_Confirmation" name="Показать подтверждение в интерфейсе">
+      <bpmn:incoming>B_4</bpmn:incoming>
+      <bpmn:outgoing>B_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Booked" name="Запись создана">
+      <bpmn:incoming>B_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Show_Refusal" name="Показать причину отказа">
+      <bpmn:incoming>B_No</bpmn:incoming>
+      <bpmn:outgoing>B_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Refused" name="Запись не создана">
+      <bpmn:incoming>B_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="B_1" sourceRef="Start_Booking" targetRef="Choose_Service" />
+    <bpmn:sequenceFlow id="B_2" sourceRef="Choose_Service" targetRef="Check_Conditions" />
+    <bpmn:sequenceFlow id="B_3" sourceRef="Check_Conditions" targetRef="Booking_Allowed" />
+    <bpmn:sequenceFlow id="B_Yes" name="Да" sourceRef="Booking_Allowed" targetRef="Save_Booking">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${allowed}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B_No" name="Нет" sourceRef="Booking_Allowed" targetRef="Show_Refusal" />
+    <bpmn:sequenceFlow id="B_4" sourceRef="Save_Booking" targetRef="Show_Confirmation" />
+    <bpmn:sequenceFlow id="B_5" sourceRef="Show_Confirmation" targetRef="End_Booked" />
+    <bpmn:sequenceFlow id="B_6" sourceRef="Show_Refusal" targetRef="End_Refused" />
+    <bpmn:startEvent id="Start_Change" name="Пациент запрашивает изменение записи">
+      <bpmn:outgoing>C_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Check_Time" name="Проверить состояние записи и время до начала">
+      <bpmn:incoming>C_1</bpmn:incoming>
+      <bpmn:outgoing>C_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Before_60" name="До начала не менее 60 минут?" default="C_Late">
+      <bpmn:incoming>C_2</bpmn:incoming>
+      <bpmn:outgoing>C_Early</bpmn:outgoing>
+      <bpmn:outgoing>C_Late</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Cancel_Booking" name="Отменить запись, освободить слот и напоминания">
+      <bpmn:incoming>C_Early</bpmn:incoming>
+      <bpmn:outgoing>C_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Cancelled" name="Запись отменена">
+      <bpmn:incoming>C_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Mark_Late" name="Записать позднее оповещение; слот сохранить">
+      <bpmn:incoming>C_Late</bpmn:incoming>
+      <bpmn:outgoing>C_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Late" name="Ожидаемая неявка отмечена">
+      <bpmn:incoming>C_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="C_1" sourceRef="Start_Change" targetRef="Check_Time" />
+    <bpmn:sequenceFlow id="C_2" sourceRef="Check_Time" targetRef="Before_60" />
+    <bpmn:sequenceFlow id="C_Early" name="Да" sourceRef="Before_60" targetRef="Cancel_Booking">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${minutesUntilStart &gt;= 60}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="C_Late" name="Нет" sourceRef="Before_60" targetRef="Mark_Late" />
+    <bpmn:sequenceFlow id="C_3" sourceRef="Cancel_Booking" targetRef="End_Cancelled" />
+    <bpmn:sequenceFlow id="C_4" sourceRef="Mark_Late" targetRef="End_Late" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_Booking">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_Booking" bpmnElement="Process_Booking">
+      <bpmndi:BPMNShape id="Start_Booking_di" bpmnElement="Start_Booking">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Choose_Service_di" bpmnElement="Choose_Service">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_Conditions_di" bpmnElement="Check_Conditions">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Booking_Allowed_di" bpmnElement="Booking_Allowed" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Save_Booking_di" bpmnElement="Save_Booking">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Show_Confirmation_di" bpmnElement="Show_Confirmation">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Booked_di" bpmnElement="End_Booked">
+        <dc:Bounds x="957" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Show_Refusal_di" bpmnElement="Show_Refusal">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Refused_di" bpmnElement="End_Refused">
+        <dc:Bounds x="807" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Change_di" bpmnElement="Start_Change">
+        <dc:Bounds x="57" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_Time_di" bpmnElement="Check_Time">
+        <dc:Bounds x="175" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Before_60_di" bpmnElement="Before_60" isMarkerVisible="true">
+        <dc:Bounds x="350" y="325" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancel_Booking_di" bpmnElement="Cancel_Booking">
+        <dc:Bounds x="475" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Cancelled_di" bpmnElement="End_Cancelled">
+        <dc:Bounds x="657" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mark_Late_di" bpmnElement="Mark_Late">
+        <dc:Bounds x="475" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Late_di" bpmnElement="End_Late">
+        <dc:Bounds x="657" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="B_1_di" bpmnElement="B_1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_2_di" bpmnElement="B_2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_3_di" bpmnElement="B_3">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_Yes_di" bpmnElement="B_Yes">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_No_di" bpmnElement="B_No">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_4_di" bpmnElement="B_4">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_5_di" bpmnElement="B_5">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="957" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B_6_di" bpmnElement="B_6">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="807" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_1_di" bpmnElement="C_1">
+        <di:waypoint x="93" y="350" />
+        <di:waypoint x="175" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_2_di" bpmnElement="C_2">
+        <di:waypoint x="275" y="350" />
+        <di:waypoint x="350" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_Early_di" bpmnElement="C_Early">
+        <di:waypoint x="400" y="350" />
+        <di:waypoint x="475" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_Late_di" bpmnElement="C_Late">
+        <di:waypoint x="375" y="375" />
+        <di:waypoint x="375" y="490" />
+        <di:waypoint x="475" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_3_di" bpmnElement="C_3">
+        <di:waypoint x="575" y="350" />
+        <di:waypoint x="657" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_4_di" bpmnElement="C_4">
+        <di:waypoint x="575" y="490" />
+        <di:waypoint x="657" y="490" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
