@@ -80,3 +80,22 @@ def test_medical_children_restrict_parent_deletion():
     ):
         for constraint in Base.metadata.tables[name].foreign_key_constraints:
             assert constraint.ondelete == "RESTRICT"
+
+
+def test_required_document_and_failed_error_reject_all_whitespace():
+    document = Base.metadata.tables["medical_document"]
+    issued = next(
+        constraint
+        for constraint in document.constraints
+        if constraint.name == "ck_medical_document_issued_fields"
+    )
+    assert "REGEXP_LIKE(document_number, '[^[:space:]]')" in str(issued.sqltext)
+    assert "REGEXP_LIKE(file_ref, '[^[:space:]]')" in str(issued.sqltext)
+
+    journal = Base.metadata.tables["deletion_operation"]
+    error = next(
+        constraint
+        for constraint in journal.constraints
+        if constraint.name == "ck_deletion_operation_failed_error"
+    )
+    assert "REGEXP_LIKE(error_message, '[^[:space:]]')" in str(error.sqltext)

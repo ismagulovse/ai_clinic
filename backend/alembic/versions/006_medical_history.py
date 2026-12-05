@@ -141,8 +141,10 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint(
             "status <> 'issued' OR (author_doctor_id IS NOT NULL "
-            "AND document_number IS NOT NULL AND issued_at IS NOT NULL "
-            "AND file_ref IS NOT NULL)",
+            "AND document_number IS NOT NULL "
+            "AND REGEXP_LIKE(document_number, '[^[:space:]]') "
+            "AND issued_at IS NOT NULL AND file_ref IS NOT NULL "
+            "AND REGEXP_LIKE(file_ref, '[^[:space:]]'))",
             name="ck_medical_document_issued_fields",
         ),
     )
@@ -175,7 +177,7 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint(
             "status <> 'failed' OR (error_message IS NOT NULL "
-            "AND CHAR_LENGTH(TRIM(error_message)) > 0)",
+            "AND REGEXP_LIKE(error_message, '[^[:space:]]'))",
             name="ck_deletion_operation_failed_error",
         ),
     )

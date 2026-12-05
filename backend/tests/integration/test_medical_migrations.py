@@ -374,6 +374,41 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
         ),
         visit=visit,
     )
+    issued_sql = (
+        "INSERT INTO medical_document "
+        "(visit_id,author_doctor_id,kind,status,document_number,issued_at,file_ref) "
+        "VALUES (:visit,:doctor,'extract','issued',:number,:now,:file)"
+    )
+    for blank in ("", " \t\n"):
+        reject(
+            engine,
+            issued_sql,
+            3819,
+            visit=visit,
+            doctor=doctor,
+            number=blank,
+            now=NOW,
+            file="file-ref",
+        )
+        reject(
+            engine,
+            issued_sql,
+            3819,
+            visit=visit,
+            doctor=doctor,
+            number="DOC-052",
+            now=NOW,
+            file=blank,
+        )
+    insert(
+        engine,
+        issued_sql,
+        visit=visit,
+        doctor=doctor,
+        number="DOC-052",
+        now=NOW,
+        file="file-ref",
+    )
     next_doc = insert(
         engine,
         (
@@ -483,6 +518,13 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
         engine,
         "UPDATE deletion_operation SET status='failed' WHERE operation_key='op052'",
         3819,
+    )
+    reject(
+        engine,
+        "UPDATE deletion_operation SET status='failed',error_message=:error "
+        "WHERE operation_key='op052'",
+        3819,
+        error="\t\n ",
     )
     with engine.begin() as connection:
         connection.execute(
