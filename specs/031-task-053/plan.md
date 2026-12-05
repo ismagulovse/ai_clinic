@@ -1,6 +1,6 @@
-# TASK-053 Implementation Plan — предварительный
+# TASK-053 Implementation Plan — утверждённый
 
-> **Статус:** только планирование. Студент ещё не утвердил этот план и решение по `recipient_contact`; код начинать нельзя. Перед реализацией дождаться принятой TASK-052, обновить ветку от фактического `main` и сверить один Alembic head. Затем применять проектные `implement-task`, `test-and-fix`, `policy-check`; независимый `code-review` делает другой агент.
+> **Статус:** план и `recipient_contact NULL` утверждены студентом 2026-12-05; код после принятой TASK-052. Перед реализацией дождаться принятой TASK-052, обновить ветку от фактического `main` и сверить один Alembic head. Затем применять проектные `implement-task`, `test-and-fix`, `policy-check`; независимый `code-review` делает другой агент.
 
 **Goal:** создать три таблицы происхождения лабораторных данных и устойчивых заданий уведомлений с FK, уникальностью, XOR и допустимыми состояниями.
 **Architecture:** `imports` владеет `import_batch/import_row`, `notifications` владеет `notification`; модели импортируются в общий SQLAlchemy metadata. Одна линейная Alembic-ревизия после TASK-052 создаёт таблицы без изменения `visit/lab_result`.
