@@ -30,7 +30,7 @@ Codex, GitHub Spec Kit: [spec](../specs/013-task-052/spec.md), [plan](../specs/0
 
 ## Изменённые файлы
 
-`backend/src/clinic_api/modules/medical_records/models.py`, `backend/src/clinic_api/models.py`, `backend/alembic/versions/006_medical_history.py`, `backend/tests/unit/test_medical_schema_metadata.py`, `backend/tests/integration/test_medical_migrations.py`, `backend/README.md`, `docs/current/data-model.md`, `docs/current/diagrams/visit-data.dbml`, `specs/013-task-052/spec.md`, `specs/013-task-052/tasks.md`, этот журнал.
+`backend/src/clinic_api/modules/medical_records/models.py`, `backend/src/clinic_api/models.py`, `backend/alembic/versions/006_medical_history.py`, `backend/tests/unit/test_medical_schema_metadata.py`, `backend/tests/integration/test_medical_migrations.py`, `backend/README.md`, `docs/current/data-model.md`, `docs/current/diagrams/visit-data.dbml`, `specs/013-task-052/{spec,plan,tasks,data-model}.md`, этот журнал.
 
 ## Результаты сборки и тестов
 
@@ -38,28 +38,30 @@ Codex, GitHub Spec Kit: [spec](../specs/013-task-052/spec.md), [plan](../specs/0
 
 1. Сборка/синтаксис: `uv run python -m compileall -q src alembic tests` — PASS.
 2. Unit: после принятых замечаний `uv run pytest -q -m 'not integration'` — 37 PASS, 18 интеграционных исключены; два предупреждения зависимостей FastAPI/Starlette.
-3. Integration: подготовлен `tests/integration/test_medical_migrations.py` с явной проверкой отдельной пустой `*_test` БД. Первая попытка была слишком ранней для инициализации выделенного MySQL; последующая остановилась на недоступном Docker Desktop/соединении. Это **не** результат проверки миграции. Родительский координатор восстанавливает Docker и назначит последовательный прогон; до этого критерии, требующие живой MySQL, не проверены.
-4. Статика: после принятых замечаний `uv run ruff check .` — PASS; `git diff --check` — PASS; `uv run alembic heads` — единственный `006_medical_history (head)`.
-5. Compose startup/health/marker, `alembic current` и проверка отсутствия дрейфа — ожидают доступного Docker и выделенного стенда.
+3. Integration: `TASK052_DEDICATED_TEST_DB=1 uv run pytest -q tests/integration/test_medical_migrations.py --tb=short` на отдельной пустой `clinic052_test` MySQL 8.4.13 — **1 PASS** после исправления 3818. Тест применил `001`–`005` к заполненным учебным строкам, затем `006`, повторил `upgrade head`, проверил восемь таблиц, сохранность пациентов/записи/акта/сеанса, дубли, FK/RESTRICT, точный `Decimal('0.12345678')`, NULL подписи, версии одного вида/визита, запрет самоссылки на INSERT и UPDATE, оба принятых P2, длинный JSON-снимок и сохранение журнала после удаления выбранного учебного отзыва.
+4. Статика: `uv run ruff check .` — PASS; `git diff --check` — PASS; `uv run alembic heads` — единственный `006_medical_history (head)`. На отдельной MySQL `alembic current` — `006_medical_history (head)`, `alembic check` — `No new upgrade operations detected`.
+5. Compose: отдельный проект `clinic_task052_smoke` собран, MySQL/backend/client стали healthy, `GET /api/health` через клиент вернул `{"api":"ok","database":"ok"}`. После обычного `docker compose down` и `up -d --wait` без `-v` учебная строка `service(code=TASK052_MARKER)` осталась (`COUNT=1`), `alembic current` остался `006`, health — 200. Стенд остановлен без удаления тома; другие проекты/тома не трогались.
 
-Исходный unit-тест ошибочно сравнивал два экземпляра SQLAlchemy `Numeric` через `==`; исправлен на проверку типа, precision и scale без изменения критерия. Неудачи подключения к MySQL вызваны запуском до готовности и затем зависанием Docker, а не доказанным дефектом миграции.
+Исходный unit-тест ошибочно сравнивал два экземпляра SQLAlchemy `Numeric` через `==`; исправлен на проверку типа, precision и scale без изменения критерия. Ранние неудачи подключения к MySQL вызваны запуском до готовности и затем зависанием Docker; после восстановления они не повторились.
 
-## Проверка правил проекта (policy-check, предварительная)
+Первый фактический MySQL-прогон выявил дефект миграции: `CREATE TABLE medical_document (... CONSTRAINT ck_medical_document_not_self CHECK (supersedes_id IS NULL OR supersedes_id <> document_id) ...)` завершился `OperationalError 3818: Check constraint 'ck_medical_document_not_self' cannot refer to an auto-increment column`. MySQL не разрешает такой `CHECK` по `document_id`. В рамках того же инварианта его заменили триггеры `trg_medical_document_not_self_insert` и `_update`, которые при совпадении ID дают `SIGNAL SQLSTATE '45000'`. Повторный выделенный MySQL тест подтвердил отказ обеих самоссылок с кодом 1644 и полный PASS. Разрешённые значения и контракт не менялись.
+
+## Проверка правил проекта (policy-check)
 
 | Правило | Статус | Доказательство / остаток |
 |---|---|---|
 | 1, ADR-001: шесть модулей | выполнено | Только модели `medical_records` в общем backend; новых сервисов и межмодульной записи нет. |
 | 2: MySQL только на сервере | выполнено | Frontend не менялся; миграция и ORM работают в backend. |
 | 3–6, 8–10, 14–15: API/бронь/импорт/уведомления/2FA/страховщик | не относится | TASK-052 добавляет схему без новых маршрутов или операций. |
-| 7, ADR-002: миграция, связи, данные | не проверено полностью | Миграция `006`, FK/UNIQUE/CHECK и рабочая ER есть; применение к заполненной MySQL ожидает интеграцию. |
-| 11: резервные копии | не относится | TASK-052 не настраивает эксплуатационное резервирование; тест сохранности строк ещё ожидает MySQL. |
+| 7, ADR-002: миграция, связи, данные | выполнено | `006` на заполненной выделенной MySQL, 1 integration PASS, сохранность прежних строк/FK/UNIQUE/CHECK/trigger, Alembic check без дрейфа, рабочая ER обновлена. |
+| 11: резервные копии | не относится | TASK-052 не настраивает эксплуатационное резервирование; сохранность данных при миграции и обычном Compose down/up проверена, восстановление резервной копии остаётся отдельной задачей. |
 | 12: ADR при смене архитектуры | выполнено | Прежнее модульное приложение и общая MySQL сохранены; смены типа/границ нет. |
 | 13: параметризация SQL | выполнено | Значения тестовых INSERT/UPDATE/DELETE передаются через `text()` параметры; миграция содержит только статичный DDL. |
 | 16: внешнее согласование удаления | выполнено в границах задачи | Реального удаления медицинского набора нет; создан только защищённый журнал для будущей TASK-034. |
 | Конституция: защищённые материалы | выполнено | `git diff main -- Lab-2 Lab-3/Задачи` пустой; новые рабочие документы расположены в `docs/current/`, `specs/`, `.ai-log/`. |
 | Секреты | выполнено | В Git не добавлены `.env` и реквизиты БД; интеграционные переменные задавались только в процессе. |
 
-Окончательный `policy-check` повторить после живой интеграции.
+Код и документы не выходят за утверждённый объём. Остаток: независимое повторное ревью, решение студента и слияние.
 
 ## Замечания независимого рецензента
 
@@ -71,4 +73,4 @@ Codex, GitHub Spec Kit: [spec](../specs/013-task-052/spec.md), [plan](../specs/0
 
 ## Итоговый результат
 
-Локальная реализация готова; живые критерии, независимое ревью, решение студента и слияние ещё впереди. Исходная TASK-052 остаётся открытой.
+Семь критериев исходной карточки проверены реализацией и живой выделенной MySQL. Compose также прошёл. Независимое повторное ревью, итоговая приёмка студента и слияние ещё впереди; исходная TASK-052 пока открыта.

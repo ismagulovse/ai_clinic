@@ -170,10 +170,6 @@ class MedicalDocument(Base):
             name="ck_medical_document_status",
         ),
         CheckConstraint(
-            "supersedes_id IS NULL OR supersedes_id <> document_id",
-            name="ck_medical_document_not_self",
-        ),
-        CheckConstraint(
             "status <> 'issued' OR (author_doctor_id IS NOT NULL "
             "AND document_number IS NOT NULL "
             "AND REGEXP_LIKE(document_number, '[^[:space:]]') "

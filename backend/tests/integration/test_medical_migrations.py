@@ -63,6 +63,8 @@ def mysql() -> Engine:
             for name in (
                 "trg_deletion_operation_no_delete",
                 "trg_deletion_operation_immutable_update",
+                "trg_medical_document_not_self_insert",
+                "trg_medical_document_not_self_update",
             ):
                 connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {name}")
             connection.exec_driver_sql("SET FOREIGN_KEY_CHECKS=0")
@@ -433,8 +435,15 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
     reject(
         engine,
         "UPDATE medical_document SET supersedes_id=:id WHERE document_id=:id",
-        3819,
+        1644,
         id=next_doc,
+    )
+    reject(
+        engine,
+        "INSERT INTO medical_document (document_id,visit_id,supersedes_id,kind,status) "
+        "VALUES (999,:visit,999,'extract','draft')",
+        1644,
+        visit=visit,
     )
     reject(
         engine,

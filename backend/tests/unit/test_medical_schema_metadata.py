@@ -48,7 +48,6 @@ def test_medical_tables_share_one_metadata_and_have_expected_keys():
         "uq_review_visit",
         "uq_visit_primary_diagnosis",
         "fk_medical_document_previous_version",
-        "ck_medical_document_not_self",
         "ck_deletion_operation_status",
     } <= constraints
     previous = next(

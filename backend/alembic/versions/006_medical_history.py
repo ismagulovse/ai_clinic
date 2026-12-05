@@ -136,10 +136,6 @@ def upgrade() -> None:
             name="ck_medical_document_status",
         ),
         sa.CheckConstraint(
-            "supersedes_id IS NULL OR supersedes_id <> document_id",
-            name="ck_medical_document_not_self",
-        ),
-        sa.CheckConstraint(
             "status <> 'issued' OR (author_doctor_id IS NOT NULL "
             "AND document_number IS NOT NULL "
             "AND REGEXP_LIKE(document_number, '[^[:space:]]') "
@@ -160,6 +156,28 @@ def upgrade() -> None:
             "rating IS NULL OR rating BETWEEN 1 AND 5", name="ck_review_rating"
         ),
     )
+    op.execute("""
+        CREATE TRIGGER trg_medical_document_not_self_insert
+        BEFORE INSERT ON medical_document FOR EACH ROW
+        BEGIN
+            IF NEW.supersedes_id IS NOT NULL
+               AND NEW.supersedes_id = NEW.document_id
+            THEN SIGNAL SQLSTATE '45000'
+                 SET MESSAGE_TEXT = 'document cannot supersede itself';
+            END IF;
+        END
+    """)
+    op.execute("""
+        CREATE TRIGGER trg_medical_document_not_self_update
+        BEFORE UPDATE ON medical_document FOR EACH ROW
+        BEGIN
+            IF NEW.supersedes_id IS NOT NULL
+               AND NEW.supersedes_id = NEW.document_id
+            THEN SIGNAL SQLSTATE '45000'
+                 SET MESSAGE_TEXT = 'document cannot supersede itself';
+            END IF;
+        END
+    """)
     op.create_table(
         "deletion_operation",
         sa.Column("operation_key", sa.String(64), primary_key=True),
@@ -203,6 +221,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute("DROP TRIGGER IF EXISTS trg_medical_document_not_self_update")
+    op.execute("DROP TRIGGER IF EXISTS trg_medical_document_not_self_insert")
     op.execute("DROP TRIGGER IF EXISTS trg_deletion_operation_no_delete")
     op.execute("DROP TRIGGER IF EXISTS trg_deletion_operation_immutable_update")
     for table in (
