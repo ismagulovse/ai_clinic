@@ -1,50 +1,100 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Конституция проекта АС «Клиника»
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Сохранность исходных материалов
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Файлы `Lab-2/` и 73 исходные карточки `Lab-3/Задачи/TASK-001.md`–`TASK-073.md`
+служат снимком результатов предыдущих лабораторных работ. Агент MUST сохранять их
+содержание при выполнении работы №4. Новые решения и исправления противоречий MUST
+оформляться в рабочих артефактах текущего проекта со ссылкой на исходный документ.
+Проверка: diff задачи не изменяет указанный снимок.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Прослеживаемость задач и зависимостей
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Каждая исполнимая задача MUST иметь исходный `TASK-XXX`, связанное требование,
+прямые зависимости и критерии приёмки из карточки работы №3. Подзадачи MUST
+указывать, какую часть исходной карточки они закрывают. Задачи переходят в работу
+только после готовности прямых предшественников; исходная карточка не получает статус
+«завершена» до выполнения всех её критериев. Спецификация, план и список задач
+Spec Kit MUST храниться в репозитории. Проверка: связь карточки, плана, ветки,
+коммитов, проверок и журнала восстанавливается по `TASK-XXX`.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Анализ и утверждение плана до кода
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Для каждой выбранной карточки агент MUST выполнить `change-impact-analysis`,
+изучить ТЗ, архитектуру, применимые ADR, правила проекта, существующий код и
+критерии приёмки. До изменения программного кода агент MUST представить план
+студенту. Студент принимает план либо возвращает его на пересмотр. Реализация
+через `implement-task` начинается только после явного подтверждения плана
+студентом. Проверка: в `.ai-log/TASK-XXX.md` сохранены анализ, план и решение
+студента, датированные раньше изменения кода.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Проверяемая реализация без подгонки критериев
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Программный код выбранных задач MUST изменять агент в рабочей ветке. После
+реализации агент MUST запустить доступные сборку, тесты, статический анализ и
+проектные проверки через `test-and-fix`, затем `policy-check`. Техническую
+ошибку агент исправляет в границах той же задачи и повторяет затронутые проверки.
+Запрещены удаление теста ради успеха, ослабление проверки без изменения требования,
+подгонка критерия приёмки под код и незаявленная функциональность. Проверка:
+журнал содержит команды, результаты и причины пропущенных проверок.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Независимое ревью и решение студента
+
+После реализации отдельный сеанс агента MUST выполнить `code-review` без опоры
+на историю рассуждений агента-разработчика. Ревью охватывает задачу, критерии
+приёмки, архитектуру, качество, тестируемость, безопасность, лишние изменения и
+правила проекта. По каждому значимому замечанию студент MUST записать решение:
+принять, отклонить или запросить дополнительную проверку. Принятые замечания
+исправляются в рабочей ветке. Слияние в `main` допускается после приёмки
+студентом. Проверка: журнал содержит ревью, решения и итог приёмки.
+
+## Project Constraints
+
+- Источники: `Lab-2/ТЗ.docx`, `Lab-2/architecture.md`,
+  `Lab-2/data-model.md`, `Lab-2/adr/`, `Lab-2/policies.md`,
+  `Lab-2/planning/decisions.md` и карточки `Lab-3/Задачи/`.
+- При противоречии источников агент MUST показать его студенту и предложить
+  согласование в рабочих документах текущего проекта. Шаблон 2FA, учебный
+  SMS-адаптер и интерфейс страховщика не объявляются действующими сервисами.
+- Архитектура MUST оставаться одним серверным приложением с шестью предметными
+  модулями и общей MySQL. Браузер обращается к серверу через API; к MySQL
+  обращается только сервер. Секреты и реальные персональные данные не попадают в Git.
+- Стек зафиксирован в `planning/stack.md`. Docker Compose служит локальной
+  проверке и не заменяет требования `TASK-055` к HTTPS и серверному запуску.
+- Студент не переписывает программную реализацию агента вручную. Ручные действия
+  допускаются для конфликтов Git, проектной документации, настроек, которые
+  невозможно безопасно изменить агентом, и действий, согласованных с преподавателем.
+
+## Development Workflow
+
+1. **Готовность:** студент проверяет исходную карточку, статус `READY`, прямые
+   зависимости, критерии приёмки и артефакты Spec Kit. В объём сквозного сценария
+   входят все необходимые предшественники.
+2. **Ветка и план:** на исходную задачу создаётся отдельная ветка
+   `feature/TASK-XXX` или `fix/TASK-XXX`. Анализ влияния и план предшествуют
+   изменениям кода; решение студента по плану фиксируется.
+3. **Исполнение:** агент изменяет файлы, запускает проверки и `policy-check`.
+   Логические изменения фиксируются коммитами с `TASK-XXX`.
+4. **Ревью и приёмка:** отдельный сеанс проводит `code-review`. Студент решает
+   судьбу замечаний, проверяет критерии и принимает задачу. После этого ветка
+   сливается в основную с повторной проверкой при конфликте.
+5. **След процесса:** для каждой задачи ведётся `.ai-log/TASK-XXX.md` с агентом
+   и моделью, навыками, ссылками на спецификацию и план, контекстом, решением
+   студента, изменёнными файлами, проверками, ревью и итогом. Отчёт работы №4
+   показывает хотя бы одну ошибку агента и одно обоснованное решение студента.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Конституция действует для работы агента над лабораторной №4 и дополняет
+проектные правила. При расхождении с явным заданием преподавателя или решением
+студента агент MUST остановить затронутое изменение, показать расхождение и
+запросить решение; скрыто менять критерии нельзя. Поправку к конституции
+утверждает студент с причиной и перечнем затронутых задач. Версия меняется по
+SemVer: MAJOR — несовместимое изменение правил, MINOR — новый принцип или
+существенное расширение, PATCH — уточнение без смены смысла. Перед приёмкой
+`policy-check` и независимое ревью MUST проверить применимые принципы.
+Отступление требует записанного решения студента и основания.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
