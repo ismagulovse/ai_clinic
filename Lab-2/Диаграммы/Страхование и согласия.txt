@@ -1,0 +1,94 @@
+Table user_account {
+  user_id bigint [pk, not null]
+  login varchar [not null, unique]
+  password_hash varchar [not null]
+  role varchar [not null]
+  is_active boolean [not null]
+  two_factor_enabled boolean [not null]
+}
+
+Table patient {
+  patient_id bigint [pk, not null]
+  patient_number varchar [not null, unique]
+  user_id bigint [unique]
+  full_name varchar [not null]
+  birth_date date [not null]
+  phone varchar
+  email varchar
+  archived_at datetime
+}
+
+Table doctor {
+  doctor_id bigint [pk, not null]
+  user_id bigint [not null, unique]
+  full_name varchar [not null]
+  specialty varchar [not null]
+  archived_at datetime
+}
+
+Table insurance_policy {
+  policy_id bigint [pk, not null]
+  patient_id bigint [not null]
+  policy_type varchar [not null]
+  policy_number varchar [not null]
+  insurer_name varchar [not null]
+  valid_from date
+  valid_until date
+  check_status varchar [not null]
+  checked_at datetime
+  check_source varchar
+
+  indexes {
+    (policy_type, insurer_name, policy_number) [unique]
+  }
+}
+
+Table appointment {
+  appointment_id bigint [pk, not null]
+  patient_id bigint [not null]
+  slot_id bigint [not null]
+  policy_id bigint
+  status varchar [not null]
+  reason text
+  policy_status_at_booking varchar
+  policy_checked_at datetime
+  created_at datetime [not null]
+  archived_at datetime
+
+  }
+
+Table consent_form {
+  consent_form_id bigint [pk, not null]
+  document_number varchar [not null]
+  version varchar [not null]
+  title varchar [not null]
+  effective_from date [not null]
+  is_required boolean [not null]
+  document_ref varchar [not null]
+
+  indexes {
+    (document_number, version) [unique]
+  }
+
+  }
+
+Table patient_consent {
+  consent_id bigint [pk, not null]
+  patient_id bigint [not null]
+  consent_form_id bigint [not null]
+  signed_at datetime [not null]
+  signing_method varchar [not null]
+  evidence_ref varchar [not null]
+
+  indexes {
+    (patient_id, consent_form_id) [unique]
+  }
+}
+
+Ref: user_account.user_id - patient.user_id [delete: restrict]
+Ref: user_account.user_id - doctor.user_id [delete: restrict]
+Ref: insurance_policy.patient_id > patient.patient_id [delete: restrict]
+Ref: appointment.patient_id > patient.patient_id [delete: restrict]
+Ref: appointment.policy_id > insurance_policy.policy_id [delete: restrict]
+Ref: patient_consent.patient_id > patient.patient_id [delete: restrict]
+Ref: patient_consent.consent_form_id > consent_form.consent_form_id [delete: restrict]

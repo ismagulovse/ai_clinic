@@ -1,0 +1,48 @@
+@startuml
+!theme plain
+top to bottom direction
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 55
+title Основные компоненты АС «Клиника»
+
+rectangle "АС «Клиника»" {
+  component "Веб-интерфейс\nПациент, врач, администратор" as UI
+  package "Серверное приложение" as Server {
+    component "Доступ\nРегистрация, согласия, роли" as Access
+    component "Запись и расписание\nСлоты, бронирование, полисы" as Booking
+    component "Медицинские карты\nВизиты, документы, отзывы" as Records
+    component "Импорт\nПроверка CSV/Excel" as Import
+    component "Уведомления\nПодтверждения и напоминания" as Notify
+    component "Отчётность\nОтчёты в PDF" as Reports
+  }
+  database "MySQL\nОбщая база данных" as DB
+  database "Локальное хранилище\nРасписание и заявки администратора" as Local
+}
+cloud "Страховая компания" as Insurer
+cloud "SMS-сервис" as SMS
+rectangle "Лаборатория" as Lab
+
+UI --> Server : HTTPS API\nПроверка доступа перед операциями
+UI --> Local : Чтение и запись при потере связи
+Booking ..> Access : Проверить права
+Records ..> Access : Проверить доступ к пациенту
+Import ..> Access : Проверить роль администратора
+Reports ..> Access : Проверить роль администратора
+Records ..> Booking : Получить запись / завершить визит
+Import ..> Records : Добавить результат анализа
+Booking ..> Notify : Подтверждение / напоминание
+Records ..> Notify : Новый результат анализа
+Server --> DB : SQL\nКаждый модуль записывает свои данные
+Reports ..> DB : SQL только для чтения\nДанные для отчётов
+Booking --> Insurer : API проверки полиса\nПри наличии
+Notify --> SMS : API отправки SMS
+Lab --> Import : CSV/Excel\nЗагружает администратор
+
+legend bottom
+  Пунктирная стрелка означает зависимость от интерфейса компонента.
+  Внутренние вызовы выполняются в одном серверном приложении.
+endlegend
+@enduml
