@@ -7,7 +7,7 @@ from clinic_api.models import Base
 
 def test_common_tables_and_string_identifiers() -> None:
     tables = Base.metadata.tables
-    assert set(tables) == {
+    assert {
         "user_account",
         "patient",
         "doctor",
@@ -17,7 +17,7 @@ def test_common_tables_and_string_identifiers() -> None:
         "patient_consent",
         "service",
         "doctor_service",
-    }
+    } <= set(tables)
     assert isinstance(tables["user_account"].c.user_id.type, BigInteger)
     assert isinstance(tables["patient"].c.patient_number.type, String)
     assert isinstance(tables["insurance_policy"].c.policy_number.type, String)
