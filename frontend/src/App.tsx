@@ -4,6 +4,9 @@ import { HealthStatus } from './components/HealthStatus';
 import { ConsentPage } from './consents/ConsentPage';
 import { RegistrationPage } from './registration/RegistrationPage';
 import { AccountPage, ChangePasswordPage, LoginPage } from './auth/AuthPages';
+import { TwoFactorDemoPage } from './auth/TwoFactorDemoPage';
+import { demoTwoFactorVerifier } from './auth/demoTwoFactorVerifier';
+import type { TwoFactorVerifier } from './auth/twoFactorVerifier';
 
 function StatusPage() {
   const [state, setState] = useState<HealthState | 'loading'>('loading');
@@ -44,7 +47,7 @@ function StatusPage() {
   );
 }
 
-export default function App() {
+export default function App({ demoVerifier = demoTwoFactorVerifier }: { demoVerifier?: TwoFactorVerifier | null }) {
   const [path, setPath] = useState(window.location.pathname);
   useEffect(() => {
     const updatePath = () => setPath(window.location.pathname);
@@ -56,5 +59,6 @@ export default function App() {
   if (path === '/login') return <LoginPage />;
   if (path === '/change-password') return <ChangePasswordPage />;
   if (path === '/account') return <AccountPage />;
+  if (path === '/2fa-demo' && demoVerifier) return <TwoFactorDemoPage verifier={demoVerifier} />;
   return <StatusPage />;
 }
