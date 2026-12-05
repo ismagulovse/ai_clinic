@@ -1,10 +1,10 @@
 """Immutable bundled educational texts referenced by SHA-256."""
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
 from importlib.resources import files
-import re
 
 
 class ConsentCatalogError(Exception):

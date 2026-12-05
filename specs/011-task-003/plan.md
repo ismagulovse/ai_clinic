@@ -20,7 +20,7 @@
 
 ## Решения для утверждения
 
-1. Тексты — короткие учебные образцы с названиями ТЗ, версия `v1`, `effective_from=2026-01-01`. Их SHA-256-адресованные файлы включаются в серверный wheel; seed запускается после Alembic и до Uvicorn. При несовпадении уже существующей строки seed завершает запуск ошибкой вместо перезаписи.
+1. Тексты — короткие учебные образцы с названиями ТЗ, версия `v1`, `effective_from=2026-01-01`. Их SHA-256-адресованные файлы включаются в серверный wheel; узкое правило `.gitattributes` сохраняет исходные байты при checkout на Windows. Seed запускается после Alembic и до Uvicorn. При несовпадении уже существующей строки seed завершает запуск ошибкой вместо перезаписи.
 2. Предыдущая редакция сохраняется как прежняя строка `consent_form_id` и ресурс; новая имеет новый ID, тот же `document_number` и новую версию/дату. Дополнительный `supersedes_id` FK не добавляется; история определяется номером документа. Это предлагаемая трактовка критерия 4.
 3. Текущую редакцию выбирает сервер по максимальной `effective_from <=` дате клиники `Europe/Moscow`. Две версии одного номера с одинаковой максимальной датой — ошибка 503, без случайного выбора.
 4. На `/consents` действие «Продолжить» доступно только при трёх загруженных текстах и трёх отметках; оно показывает сообщение о готовности к будущему подписанию, но ничего не сохраняет. Фактическое сохранение делает TASK-004.
@@ -37,10 +37,10 @@
 
 | Путь | Ответственность |
 |---|---|
-| `backend/src/clinic_api/modules/access/consents/texts/` | Три текстовых ресурса с именами по SHA-256; все помечены как учебные; предыдущие версии не удалять |
+| `backend/src/clinic_api/modules/access/consents/texts/`, `.gitattributes` | Три действующих текстовых ресурса и один будущий образец для проверки истории, с именами по SHA-256; все помечены как учебные; предыдущие версии не удалять. Только этим файлам отключено преобразование переводов строк Git |
 | `backend/src/clinic_api/modules/access/consents/catalog.py` | Манифест номер/название/версия/дата/хеш; `load_text(ref: str) -> str` с проверкой SHA-256 и закрытым набором ресурсов |
 | `backend/src/clinic_api/modules/access/consents/seed.py` | `seed_consents(connection)`: вставить отсутствующие версии, сравнить все поля существующих, при расхождении отказать; никаких `patient_consent` |
-| `backend/src/clinic_api/seed.py`, `backend/Dockerfile`, `backend/pyproject.toml` | Запуск seed после Alembic и до Uvicorn, упаковка текстов в wheel; сохранить health/startup поведение TASK-049/050 |
+| `backend/src/clinic_api/seed.py`, `backend/Dockerfile` | Запуск seed после Alembic и до Uvicorn, проверить упаковку текстов в wheel; сохранить health/startup поведение TASK-049/050. Изменение `pyproject.toml` не потребовалось: wheel включает package resources |
 | `backend/src/clinic_api/modules/access/consents/service.py` | `current_documents(connection, clinic_date: date)`, `document_by_id(connection, id)`; явные ошибки неполного/неоднозначного комплекта |
 | `backend/src/clinic_api/modules/access/consents/router.py`, `modules/access/router.py` | Два публичных read-only маршрута по [контракту](contracts/consent-documents-api.md), безопасные 404/503 |
 | `backend/tests/unit/test_consent_catalog.py`, `backend/tests/integration/test_consent_documents.py` | Хеш/seed/неизменность, выбор дат, старые ID, сбои, чистая отдельная MySQL |

@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConsentPage } from '../consents/ConsentPage';
-import { fetchConsentDocuments } from '../consents/api';
+import { fetchConsentDocuments, type ConsentDocument } from '../consents/api';
 
 vi.mock('../consents/api', () => ({ fetchConsentDocuments: vi.fn() }));
 
-const documents = [
+const documents: ConsentDocument[] = [
   { id: 1, number: '123/2021', version: 'v1', title: 'Первый акт', effective_from: '2026-01-01', required: true, educational: true, text: 'Учебный текст первый целиком.' },
   { id: 2, number: '456/2022', version: 'v1', title: 'Второй акт', effective_from: '2026-01-01', required: true, educational: true, text: 'Учебный текст второй целиком.' },
   { id: 3, number: '789/2023', version: 'v1', title: 'Третий акт', effective_from: '2026-01-01', required: true, educational: true, text: 'Учебный текст третий целиком.' },

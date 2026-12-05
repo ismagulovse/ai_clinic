@@ -61,7 +61,9 @@ def _document(row) -> ConsentDocument:
     )
 
 
-def current_documents(connection: Connection, clinic_date: date) -> list[ConsentDocument]:
+def current_documents(
+    connection: Connection, clinic_date: date
+) -> list[ConsentDocument]:
     rows = connection.execute(
         select(ConsentForm.__table__).where(
             ConsentForm.document_number.in_(ACT_NUMBERS),

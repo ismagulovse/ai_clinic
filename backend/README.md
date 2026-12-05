@@ -1,5 +1,13 @@
 # Clinic API scaffold (TASK-049-BE)
 
+## Educational consent documents (TASK-003)
+
+After Alembic, the runtime seeds three fictional educational consent revisions before Uvicorn starts. The seed is idempotent and refuses to overwrite an existing `(document_number, version)` with different metadata. Text files are immutable SHA-256-addressed package resources; a narrowly scoped `.gitattributes` rule preserves their bytes across Windows checkout. To seed a manually migrated local database, run `uv run python -m clinic_api.seed`.
+
+`GET /api/access/consent-documents` returns exactly the three current, required revisions for the clinic date. `GET /api/access/consent-documents/{id}` reads an earlier revision by stable ID. An unavailable text, missing/ambiguous revision or database failure returns a safe 503; an unknown ID returns 404. Both endpoints are public, read-only and contain no patient information. Recording the patient's choice belongs to TASK-004.
+
+The TASK-003 integration tests require a distinct, empty, disposable `*_test` MySQL database, `TEST_DATABASE_URL`, and `TASK003_DEDICATED_TEST_DB=1`. They refuse a nonempty database and remove only tables they create: `uv run pytest -m integration tests/integration/test_consent_documents.py`.
+
 Requires Python 3.12, `uv`, and a local MySQL test instance. From `backend/`:
 
 ```sh

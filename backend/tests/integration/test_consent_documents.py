@@ -17,7 +17,8 @@ from clinic_api.modules.access.consents.service import (
     current_documents,
     document_by_id,
 )
-from clinic_api.settings import Settings, TestSettings
+from clinic_api.settings import Settings
+from clinic_api.settings import TestSettings as DatabaseTestSettings
 
 pytestmark = pytest.mark.integration
 FUTURE_REF = "sha256:8183143707332e0792ebc50066a7d6b6d8342d604ab25085c108bb25218b6075"
@@ -27,7 +28,7 @@ FUTURE_REF = "sha256:8183143707332e0792ebc50066a7d6b6d8342d604ab25085c108bb25218
 def consent_db():
     if os.getenv("TASK003_DEDICATED_TEST_DB") != "1":
         pytest.fail("Set TASK003_DEDICATED_TEST_DB=1 for an empty disposable *_test DB")
-    settings = TestSettings()
+    settings = DatabaseTestSettings()
     url = settings.test_database_url.get_secret_value()
     engine = create_engine(url)
     if inspect(engine).get_table_names():
@@ -56,13 +57,19 @@ def test_seed_is_idempotent_and_rejects_replacing_existing_revision(consent_db):
     engine, _ = consent_db
     with engine.begin() as connection:
         rows = connection.execute(
-            text("SELECT consent_form_id, document_number, document_ref FROM consent_form ORDER BY consent_form_id")
+            text(
+                "SELECT consent_form_id, document_number, document_ref "
+                "FROM consent_form ORDER BY consent_form_id"
+            )
         ).all()
         assert len(rows) == 3
         old_id, old_number, old_ref = rows[0]
         old_text = load_text(old_ref)
         seed_consents(connection)
-        assert connection.execute(text("SELECT COUNT(*) FROM consent_form")).scalar_one() == 3
+        count = connection.execute(
+            text("SELECT COUNT(*) FROM consent_form")
+        ).scalar_one()
+        assert count == 3
         connection.execute(
             text("UPDATE consent_form SET title='changed' WHERE consent_form_id=:id"),
             {"id": old_id},
@@ -82,7 +89,9 @@ def test_future_revision_preserves_old_id_and_text(consent_db):
         old = before[0]
         new_id = connection.execute(
             text(
-                "INSERT INTO consent_form (document_number,version,title,document_ref,effective_from,is_required) "
+                "INSERT INTO consent_form "
+                "(document_number,version,title,document_ref,"
+                "effective_from,is_required) "
                 "VALUES (:number,'v2',:title,:ref,'2099-01-01',1)"
             ),
             {"number": old.number, "title": old.title, "ref": FUTURE_REF},
@@ -93,7 +102,9 @@ def test_future_revision_preserves_old_id_and_text(consent_db):
         assert document_by_id(connection, new_id).text != old.text
         connection.execute(
             text(
-                "INSERT INTO consent_form (document_number,version,title,document_ref,effective_from,is_required) "
+                "INSERT INTO consent_form "
+                "(document_number,version,title,document_ref,"
+                "effective_from,is_required) "
                 "VALUES (:number,'v3',:title,:ref,'2099-01-01',1)"
             ),
             {"number": old.number, "title": old.title, "ref": FUTURE_REF},
