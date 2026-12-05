@@ -2,11 +2,11 @@
 
 **Feature Branch:** `feature/TASK-052`
 
-**Status:** предварительный план, реализация после принятых TASK-051 и TASK-007 и актуализации от `main`
+**Status:** предварительный план; TASK-051/003 приняты, TASK-007 ещё ожидается; ветка обновлена от `main` `06ad465`
 
 **Source:** [TASK-052](../../Lab-3/Задачи/TASK-052.md), ТЗ пп. 4.1.8/4.3.1 и таблицы 9–11; [рабочая ER-модель](../../docs/current/data-model.md)
 
-**Dependencies:** TASK-051 должна дать `appointment`; TASK-007 ставит следующую линейную ревизию Alembic.
+**Dependencies:** TASK-051 дала `appointment` и ревизию `003`; TASK-003 добавила принятую `004_immutable_consent_form`; TASK-007 планирует `005_auth_session`; медицинская ревизия предварительно `006_medical_history`, фактический head сверить после 007.
 **Role:** агент схемы модуля «Медицинские карты»; независимый агент рецензент.
 
 ## User Story 1 — сохранить связанную историю
@@ -23,7 +23,7 @@
 
 ## Functional Requirements
 
-- **FR-01:** одна линейная Alembic-ревизия после фактического head TASK-007 создаёт восемь медицинских таблиц с именованными ограничениями и `ON DELETE RESTRICT`.
+- **FR-01:** одна линейная Alembic-ревизия после фактического head TASK-007 (план `005_auth_session` → `006_medical_history`) создаёт восемь медицинских таблиц с именованными ограничениями и `ON DELETE RESTRICT`.
 - **FR-02:** `visit.appointment_id`, `review.visit_id` и `(lab_result.visit_service_id, analyte_code, collected_on)` уникальны; `visit_service` допускает повтор той же услуги на визите.
 - **FR-03:** `lab_result.result_value` хранится как точный DECIMAL; `medical_document.signature_ref` допускает SQL NULL.
 - **FR-04:** документ с `supersedes_id` ссылается на документ того же визита и вида; самоссылка и две следующие версии для одного документа запрещены.
