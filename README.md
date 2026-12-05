@@ -8,7 +8,7 @@
 
 ## Локальный запуск через Docker Compose
 
-Docker Engine и Compose V2 нужны на компьютере. Python, Node.js и MySQL устанавливать на хосте не требуется. В этой ветке пока нет исходников TASK-049-BE/FE, поэтому сборка и совместный запуск станут доступны после их интеграции. Локальный HTTP предназначен только для учебной проверки; HTTPS и эксплуатационное развёртывание относятся к TASK-055.
+Docker Engine и Compose V2 нужны на компьютере. Python, Node.js и MySQL устанавливать на хосте не требуется. Сервер и клиент TASK-049-BE/FE входят в репозиторий. Локальный HTTP предназначен только для учебной проверки; HTTPS и эксплуатационное развёртывание относятся к TASK-055.
 
 Из корня проекта скопируйте `.env.example` в `.env` (`Copy-Item .env.example .env` в PowerShell или `cp .env.example .env` в Unix shell). Замените все учебные заполнители на новые локальные значения. Имя тестовой БД должно оканчиваться на `_test`, как в примере `clinic_demo_test`: это требуется защитой интеграционных тестов BE. Для имени БД, пользователя и пароля используйте URL-безопасные символы (латинские буквы, цифры, `_`, `-`), поскольку Compose передаёт их в `DATABASE_URL`. Файл `.env` игнорируется Git; не используйте рабочие реквизиты или медицинские данные.
 
@@ -31,9 +31,9 @@ docker compose port db 3306
 В URL команды `curl` подставьте ваш `CLIENT_PORT`. При готовой БД ожидается HTTP 200 с `{"api":"ok","database":"ok"}` и успешный статус на странице. `docker compose port db 3306` не должен выводить адрес хоста. Логи могут содержать сведения локальной среды; не публикуйте их вместе с `.env`.
 В Windows PowerShell используйте `curl.exe -i` вместо `curl -i`.
 
-Для проверки отказа выполните `docker compose stop db`, обновите страницу и запросите `/api/health` снова. Ожидается HTTP 503 с `{"api":"ok","database":"unavailable"}` и сообщение об ошибке на странице. Затем выполните `docker compose start db`, дождитесь готовности `docker compose ps` и повторите запрос. Проверка страницы и этого сценария возможна после интеграции TASK-049-BE/FE.
+Для проверки отказа выполните `docker compose stop db`, обновите страницу и запросите `/api/health` снова. Ожидается HTTP 503 с `{"api":"ok","database":"unavailable"}` и сообщение об ошибке на странице. Затем выполните `docker compose start db`, дождитесь готовности `docker compose ps` и повторите запрос.
 
-Тестовые стадии образов после интеграции исходников:
+Тестовые стадии образов:
 
 ```sh
 docker build --target test -t clinic-backend-test ./backend
@@ -42,7 +42,7 @@ docker build --target test -t clinic-client-test ./frontend
 docker run --rm clinic-client-test
 ```
 
-Для статических проверок запустите `docker run --rm clinic-backend-test ruff check .` и `docker run --rm clinic-client-test npm run typecheck`. Интеграционные тесты BE требуют отдельной БД `*_test` и `TEST_DATABASE_URL`; их порядок описан в `backend/README.md` после интеграции.
+Для статических проверок запустите `docker run --rm clinic-backend-test ruff check .` и `docker run --rm clinic-client-test npm run typecheck`. Интеграционные тесты BE требуют отдельной БД `*_test` и `TEST_DATABASE_URL`; их порядок описан в `backend/README.md`.
 
 Обычная остановка `docker compose down` сохраняет именованный том `clinic_mysql_data`. Чтобы проверить это без медицинских данных, откройте тестовую MySQL через `docker compose exec db mysql -u root -p`, введите локальный root-пароль из `.env` в интерактивном приглашении и выполните SQL, заменив `clinic_demo_test` на `MYSQL_DATABASE` из `.env`:
 
