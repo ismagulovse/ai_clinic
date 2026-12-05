@@ -9,9 +9,21 @@ cp .env.example .env
 uv run uvicorn clinic_api.main:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
-`DATABASE_URL` is required at startup. It must be a server-side `mysql+pymysql://` URL. The example values are fictional. `.env` is ignored by Git. The app can start while MySQL is unavailable. `GET /api/health` returns `{"api":"ok","database":"ok"}` with HTTP 200 when MySQL answers `SELECT 1`, or `{"api":"ok","database":"unavailable"}` with HTTP 503 otherwise. An unexpected error returns HTTP 500 with `{"error":{"code":"internal_error","message":"Внутренняя ошибка сервера"}}`.
+`DATABASE_URL` is required at startup. It must be a server-side `mysql+pymysql://` URL. The example values are fictional. `.env` is ignored by Git. When Uvicorn is started directly, the app can start while MySQL is unavailable; the Compose runtime instead requires a successful migration first. `GET /api/health` returns `{"api":"ok","database":"ok"}` with HTTP 200 when MySQL answers `SELECT 1`, or `{"api":"ok","database":"unavailable"}` with HTTP 503 otherwise. An unexpected error returns HTTP 500 with `{"error":{"code":"internal_error","message":"Внутренняя ошибка сервера"}}`.
 
-The six packages in `src/clinic_api/modules/` own access, scheduling, medical records, imports, notifications, and reporting. Each provides a router attached by `registry.py` to the same FastAPI app. Domain routes and tables belong to later tasks. `alembic/` has empty metadata and no revisions.
+The six packages in `src/clinic_api/modules/` own access, scheduling, medical records, imports, notifications, and reporting. Each provides a router attached by `registry.py` to the same FastAPI app. Business routes belong to later tasks. `alembic/` contains TASK-050 revisions for accounts, profiles, policies, consent versions, and services. The schema has no sample people or service rows; TASK-039 will add the initial service catalog.
+
+The runtime container applies `alembic upgrade head` before starting Uvicorn. If migration fails, the API does not start. MySQL DDL is not an all-or-nothing transaction; back up any populated database before an upgrade. For a local dedicated database, run `uv run alembic upgrade head` from `backend/` with `DATABASE_URL` set. `uv run alembic current` shows the revision. Do not use `alembic downgrade base` on a database with data to keep.
+
+TASK-050 integration tests require a **separate, empty, disposable** MySQL database with a name ending `_test`. Set `TEST_DATABASE_URL` to it, keep `DATABASE_URL` pointed at another database, and explicitly set `TASK050_DEDICATED_TEST_DB=1`. The test refuses to run if the database has any tables and removes only its own tables afterward:
+
+```sh
+TASK050_DEDICATED_TEST_DB=1 uv run pytest -m integration tests/integration/test_common_migrations.py
+```
+
+In PowerShell, set `$env:TASK050_DEDICATED_TEST_DB = '1'` first and run `uv run pytest -m integration tests/integration/test_common_migrations.py` on the next line.
+
+The tests use fictional accounts, policies, and consent references. They never migrate the ordinary `DATABASE_URL`.
 
 Checks, in project order:
 

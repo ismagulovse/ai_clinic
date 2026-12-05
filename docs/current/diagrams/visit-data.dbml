@@ -13,6 +13,7 @@ Table doctor {
   doctor_id bigint [pk, not null]
   user_id bigint [not null, unique]
   full_name varchar [not null]
+  position varchar [not null]
   specialty varchar [not null]
   archived_at datetime
 }

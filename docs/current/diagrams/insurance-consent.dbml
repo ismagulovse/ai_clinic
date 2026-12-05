@@ -5,6 +5,7 @@ Table user_account {
   role varchar [not null]
   is_active boolean [not null]
   two_factor_enabled boolean [not null, note: 'Шаблон будущей 2FA, не действующий фактор']
+  must_change_initial_password boolean [not null, default: false]
 }
 
 Table patient {
@@ -22,8 +23,16 @@ Table doctor {
   doctor_id bigint [pk, not null]
   user_id bigint [not null, unique]
   full_name varchar [not null]
+  position varchar [not null]
   specialty varchar [not null]
   archived_at datetime
+}
+
+Table admin_profile {
+  admin_id bigint [pk, not null]
+  user_id bigint [not null, unique]
+  full_name varchar [not null]
+  position varchar [not null]
 }
 
 Table insurance_policy {
@@ -89,6 +98,7 @@ Table patient_consent {
 
 Ref: user_account.user_id - patient.user_id [delete: restrict]
 Ref: user_account.user_id - doctor.user_id [delete: restrict]
+Ref: user_account.user_id - admin_profile.user_id [delete: restrict]
 Ref: insurance_policy.patient_id > patient.patient_id [delete: restrict]
 Ref: appointment.patient_id > patient.patient_id [delete: restrict]
 Ref: appointment.policy_id > insurance_policy.policy_id [delete: restrict]
