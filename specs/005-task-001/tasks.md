@@ -1,10 +1,10 @@
 # Исполнимые шаги TASK-001
 
-**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** подготовлено, ждёт утверждения студента. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
+**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** план утверждён студентом 2026-12-05. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
 
 ## 1. Подготовка
 
-- [ ] T001 Зафиксировать явное утверждение именно этого плана в `.ai-log/TASK-001.md` до изменения `frontend/`; сверить контракт с планом TASK-002 при его подготовке.
+- [x] T001 Зафиксировать явное утверждение именно этого плана в `.ai-log/TASK-001.md` до изменения `frontend/`. Контракт передать планированию TASK-002 для сверки.
 
 ## 2. Валидация формы
 

@@ -6,7 +6,7 @@
 **Architecture:** клиент React вызывает модуль «Доступ» по документированному HTTP-контракту. TASK-001 реализует только UI; сервер и запись профиля принадлежат TASK-002.
 **Tech Stack:** React 19.3.1, TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2, Testing Library.
 **Spec:** [spec.md](spec.md), [impact.md](impact.md), [контракт API](contracts/registration-api.md).
-**Status:** ждёт явного утверждения студента; код не менялся.
+**Status:** утверждён студентом 2026-12-05; код меняется только после записи решения в журнале.
 
 ## Глобальные ограничения
 
