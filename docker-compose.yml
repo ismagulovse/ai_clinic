@@ -3,6 +3,8 @@ services:
     build:
       context: ./frontend
       target: runtime
+      args:
+        VITE_CLINIC_TIMEZONE: "${CLINIC_TIMEZONE:-Europe/Moscow}"
     ports:
       - "127.0.0.1:${CLIENT_PORT:-8080}:80"
     depends_on:
@@ -22,6 +24,7 @@ services:
     environment:
       DATABASE_URL: "mysql+pymysql://${MYSQL_USER:?Set MYSQL_USER in .env}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db:3306/${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}"
       ENVIRONMENT: local
+      CLINIC_TIMEZONE: "${CLINIC_TIMEZONE:-Europe/Moscow}"
     depends_on:
       db:
         condition: service_healthy
