@@ -1,0 +1,1 @@
+"""Laboratory import module."""
