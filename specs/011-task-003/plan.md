@@ -44,7 +44,7 @@
 | `backend/src/clinic_api/modules/access/consents/service.py` | `current_documents(connection, clinic_date: date)`, `document_by_id(connection, id)`; явные ошибки неполного/неоднозначного комплекта |
 | `backend/src/clinic_api/modules/access/consents/router.py`, `modules/access/router.py` | Два публичных read-only маршрута по [контракту](contracts/consent-documents-api.md), безопасные 404/503 |
 | `backend/tests/unit/test_consent_catalog.py`, `backend/tests/integration/test_consent_documents.py` | Хеш/seed/неизменность, выбор дат, старые ID, сбои, чистая отдельная MySQL |
-| `frontend/src/consents/api.ts`, `ConsentPage.tsx`, `frontend/src/App.tsx`, `frontend/src/config.ts`, `frontend/src/styles.css` | Типизированная загрузка, `/consents`, три checkbox, полный текст и ошибка |
+| `frontend/src/consents/api.ts`, `ConsentPage.tsx`, `frontend/src/App.tsx`, `frontend/src/config.ts`, `frontend/src/styles.css`, `frontend/src/registration/RegistrationPage.tsx` | Типизированная загрузка, `/consents`, три checkbox, полный текст и ошибка; после успешной регистрации TASK-002 — ссылка на просмотр актов |
 | `frontend/src/tests/consents-api.test.ts`, `ConsentPage.test.tsx`, README и `.ai-log/TASK-003.md` | Ошибки/неполный JSON/клавиатура, инструкции и фактические результаты |
 
 ## Порядок исполнения
@@ -52,7 +52,7 @@
 1. Записать явное утверждение именно этого плана и четырёх решений в `.ai-log/TASK-003.md` до правки `backend/` или `frontend/`; обновить ветку от принятого `main`, сверить маршруты после TASK-002. **Проверка:** журнал/коммит предшествует реализации.
 2. Добавить красные unit-тесты манифеста и хеша; создать три учебных текста и `catalog.py`, подтвердить hash/отказ при изменении текста. **Проверка:** тесты зелёные, тексты включаются в runtime wheel.
 3. Добавить красные интеграционные тесты seed и выбора дат на отдельной пустой `*_test` MySQL; реализовать `seed.py`/`service.py`, при необходимости `clinic_api/seed.py`, маршруты и startup. **Проверка:** повтор seed без дублей; новая редакция не меняет старую; future/ambiguous/missing DB/resource безопасны; Compose поднимает три сервиса с тремя актами.
-4. Добавить красные клиентские тесты API/экрана; создать `/consents` и адаптивную разметку. **Проверка:** три отдельных пустых checkbox, полные тексты, 503/неполный JSON и сбой сети блокируют действие; нет POST согласия.
+4. Добавить красные клиентские тесты API/экрана; создать `/consents` и адаптивную разметку, дать ссылку с успешного результата регистрации после TASK-002. **Проверка:** три отдельных пустых checkbox, полные тексты, 503/неполный JSON и сбой сети блокируют действие; нет POST согласия.
 5. Выполнить build backend/client → unit → integration/live Compose → Ruff/typecheck и прочие статические проверки → `policy-check`; записать команды/результаты/пропуски. Проверить браузер 360/1280 px, старый ID по API, diff защищённых источников.
 6. Коммиты `TASK-003`, независимое read-only ревью, решения студента по существенным замечаниям и повторные проверки принятых исправлений. После всех пяти критериев и приёмки студента слить ветку в `main`.
 
