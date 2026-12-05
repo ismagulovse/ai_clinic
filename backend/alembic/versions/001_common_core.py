@@ -122,11 +122,18 @@ def upgrade() -> None:
             name="fk_policy_patient",
             ondelete="RESTRICT",
         ),
-        sa.CheckConstraint("TRIM(policy_type) <> ''", name="ck_policy_type_nonempty"),
         sa.CheckConstraint(
-            "TRIM(policy_number) <> ''", name="ck_policy_number_nonempty"
+            "REGEXP_LIKE(policy_type, '[^[:space:]]')",
+            name="ck_policy_type_nonempty",
         ),
-        sa.CheckConstraint("TRIM(insurer_name) <> ''", name="ck_insurer_name_nonempty"),
+        sa.CheckConstraint(
+            "REGEXP_LIKE(policy_number, '[^[:space:]]')",
+            name="ck_policy_number_nonempty",
+        ),
+        sa.CheckConstraint(
+            "REGEXP_LIKE(insurer_name, '[^[:space:]]')",
+            name="ck_insurer_name_nonempty",
+        ),
         sa.CheckConstraint(
             "valid_from IS NULL OR valid_until IS NULL OR valid_until >= valid_from",
             name="ck_policy_dates",

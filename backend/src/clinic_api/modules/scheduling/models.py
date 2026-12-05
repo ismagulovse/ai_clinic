@@ -24,9 +24,18 @@ class InsurancePolicy(Base):
         UniqueConstraint(
             "policy_type", "insurer_name", "policy_number", name="uq_policy_identity"
         ),
-        CheckConstraint("TRIM(policy_type) <> ''", name="ck_policy_type_nonempty"),
-        CheckConstraint("TRIM(policy_number) <> ''", name="ck_policy_number_nonempty"),
-        CheckConstraint("TRIM(insurer_name) <> ''", name="ck_insurer_name_nonempty"),
+        CheckConstraint(
+            "REGEXP_LIKE(policy_type, '[^[:space:]]')",
+            name="ck_policy_type_nonempty",
+        ),
+        CheckConstraint(
+            "REGEXP_LIKE(policy_number, '[^[:space:]]')",
+            name="ck_policy_number_nonempty",
+        ),
+        CheckConstraint(
+            "REGEXP_LIKE(insurer_name, '[^[:space:]]')",
+            name="ck_insurer_name_nonempty",
+        ),
         CheckConstraint(
             "valid_from IS NULL OR valid_until IS NULL OR valid_until >= valid_from",
             name="ck_policy_dates",

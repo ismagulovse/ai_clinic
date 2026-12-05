@@ -206,16 +206,31 @@ def test_common_revisions_preserve_data_and_enforce_constraints(
         1062,
         patient_id=patient_id,
     )
-    for bad_insurer, code in (("", 3819), ("   ", 3819), (None, 1048)):
-        _reject(
-            engine,
-            "INSERT INTO insurance_policy "
-            "(patient_id,policy_type,policy_number,insurer_name) "
-            "VALUES (:patient_id,'oms','OTHER',:insurer)",
-            code,
-            patient_id=patient_id,
-            insurer=bad_insurer,
-        )
+    for field in ("policy_type", "policy_number", "insurer_name"):
+        for whitespace in ("", "   ", "\t", "\n", " \t\n\r ", "\u00a0", "\u2003"):
+            values = {
+                "patient_id": patient_id,
+                "policy_type": "oms",
+                "policy_number": "OTHER",
+                "insurer_name": "Учебный страховщик",
+            }
+            values[field] = whitespace
+            _reject(
+                engine,
+                "INSERT INTO insurance_policy "
+                "(patient_id,policy_type,policy_number,insurer_name) "
+                "VALUES (:patient_id,:policy_type,:policy_number,:insurer_name)",
+                3819,
+                **values,
+            )
+    _reject(
+        engine,
+        "INSERT INTO insurance_policy "
+        "(patient_id,policy_type,policy_number,insurer_name) "
+        "VALUES (:patient_id,'oms','OTHER',NULL)",
+        1048,
+        patient_id=patient_id,
+    )
 
     with engine.connect() as connection:
         assert (
