@@ -18,7 +18,7 @@ Codex desktop, отдельный субагент, модель GPT-6: анал
 
 ## Прочитанный контекст
 
-Исходные карточки TASK-049/BE/FE/DOCKER, `Lab-2/architecture.md`, `Lab-2/policies.md`, `Lab-2/planning/decisions.md`, рабочие архитектура/правила и ADR-001–003, стек, конституция, контракт `/api/health` и план BE из основного worktree. На момент подготовки backend/frontend ещё не слиты в этот worktree.
+Исходные карточки TASK-049/BE/FE/DOCKER, `Lab-2/architecture.md`, `Lab-2/policies.md`, `Lab-2/planning/decisions.md`, рабочие архитектура/правила и ADR-001–003, стек, конституция, контракт `/api/health` и план BE из основного worktree. На момент подготовки backend/frontend ещё не были слиты в этот worktree. Затем BE принята студентом и получена из `main` коммитом слияния `ea70a96`.
 
 ## План агента
 
@@ -47,7 +47,18 @@ Codex desktop, отдельный субагент, модель GPT-6: анал
 - `git diff --check` — exit 0; `git diff --name-only -- Lab-2 'Lab-3/Задачи'` — пусто.
 - При просмотре Dockerfile обнаружен риск editable-установки Python-пакета: runtime-контейнер не копирует исходный `src/`. Финальная сборка backend использует `uv sync --locked --no-dev --no-editable`, чтобы пакет находился внутри `.venv` без ссылки на путь сборщика. Параметр подтверждён `uv sync --help`; сам образ ещё не собран.
 
-`docker build`, тестовые стадии, `docker compose up --build -d --wait`, браузер/API smoke test, остановка и возврат БД, проверка сохранности тома пока не выполнялись: `backend/` и `frontend/` содержат только созданные здесь Docker-файлы, а исходники и lockfile находятся в отдельных worktree и ещё не интегрированы в этот. Поэтому T004–T009 и T011–T014 остаются открытыми. Тестовые стадии Dockerfile и команды README требуют проверки после интеграции. Push, merge и переключение ветки не выполнялись.
+До слияния BE/FE сборка и совместный запуск не выполнялись; после слияния BE проведены отдельные проверки backend ниже. Push и слияние Docker-ветки в `main` не выполнялись.
+
+После слияния BE из `main` (2026-12-05) выполнены:
+
+- `docker build --target test -t clinic-backend-test ./backend` — exit 0.
+- `docker run --rm clinic-backend-test` — 7 модульных тестов прошли, 2 интеграционных ожидаемо исключены; 2 предупреждения из зависимостей.
+- `docker build --target runtime -t clinic-backend-runtime ./backend` — exit 0.
+- Импорт `clinic_api.main` в runtime-образе с учебным `DATABASE_URL` — exit 0; первая попытка без переменной дала ожидаемую ошибку обязательной настройки. Соединение с БД этой проверкой не устанавливалось.
+- `docker run --rm clinic-backend-test ruff check .` — exit 0.
+- `docker compose --env-file .env.example config --quiet` — exit 0.
+
+Таким образом T004 выполнена. T001 частично выполнена для BE; FE ещё не слита. Совместный `docker compose up`, интеграционные тесты и сохранность тома не проверены. Образы собраны только для backend.
 
 ## Замечания независимого рецензента
 
