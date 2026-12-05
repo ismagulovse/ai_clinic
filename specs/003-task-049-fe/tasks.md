@@ -3,11 +3,11 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [contracts/status-ui.md](contracts/status-ui.md), [quickstart.md](quickstart.md).
 **Source**: [TASK-049-FE](../../Lab-3/Задачи/TASK-049-FE.md), часть исходной [TASK-049](../../Lab-3/Задачи/TASK-049.md).
 **Dependencies**: TASK-073 завершена; TASK-049-BE владеет API-контрактом; TASK-049-DOCKER использует готовую сборку клиента.
-**Status**: подготовлено к решению студента; реализация не начата.
+**Status**: план утверждён студентом; исполнение шагов начинается.
 
 ## Phase 1: Setup
 
-- [ ] T001 Зафиксировать явное подтверждение плана в `.ai-log/TASK-049-FE.md` до правок реализации; сверить `GET /api/health` с результатом TASK-049-BE после слияния.
+- [x] T001 Зафиксировать явное подтверждение плана в `.ai-log/TASK-049-FE.md` до правок реализации; сверить `GET /api/health` с результатом TASK-049-BE перед интеграционной проверкой.
 - [ ] T002 [US1] Создать `frontend/package.json`, `package-lock.json`, `.gitignore`, `.env.example`, `README.md`, `index.html`, `tsconfig.json`, `vite.config.ts`; `npm ci` и `npm run dev` воспроизводимы на чистом окружении.
 - [ ] T003 [US1] Создать `frontend/src/main.tsx`, `App.tsx`, `styles.css`; открыть базовую страницу в браузере на 360 и 1280 px без горизонтальной прокрутки и предметных форм.
 
