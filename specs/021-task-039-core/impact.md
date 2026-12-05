@@ -1,6 +1,6 @@
 # TASK-039 — анализ влияния
 
-**Источник:** [TASK-039](../../Lab-3/Задачи/TASK-039.md), [ER-модель](../../Lab-2/data-model.md), [Q09](../../Lab-2/planning/decisions.md), [ADR-001](../../Lab-2/adr/ADR-001-modular-application.md), [архитектура](../../Lab-2/architecture.md), [правила](../../Lab-2/policies.md). **Ветка:** `feature/TASK-039-CORE` от `main` `06ad465`. **Состояние:** разделение CORE/VERIFY и детальный CORE план утверждены; код ждёт TASK-052.
+**Источник:** [TASK-039](../../Lab-3/Задачи/TASK-039.md), [ER-модель](../../Lab-2/data-model.md), [Q09](../../Lab-2/planning/decisions.md), [ADR-001](../../Lab-2/adr/ADR-001-modular-application.md), [архитектура](../../Lab-2/architecture.md), [правила](../../Lab-2/policies.md). **Ветка:** `feature/TASK-039-CORE`, обновлена от принятой `main` `d757bf8`. **Состояние:** план утверждён; TASK-052 слита, код реализуется.
 
 ## Подтверждённое состояние
 

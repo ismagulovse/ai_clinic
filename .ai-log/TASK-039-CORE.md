@@ -2,15 +2,15 @@
 
 ## Использованный агент и модель
 
-Codex, GPT-6; отдельный субагент подготовки детального плана.
+Codex, GPT-6; отдельный субагент подготовки детального плана и отдельный субагент реализации.
 
 ## Использованные навыки агента
 
-Проектный `change-impact-analysis`, `writing-plans`, Spec Kit. `implement-task`, `test-and-fix`, `policy-check` и независимый `code-review` относятся к будущей реализации.
+Проектные `change-impact-analysis`, `implement-task`, `test-and-fix`, `policy-check`, `writing-plans` и Spec Kit. Независимый `code-review` назначается другому сеансу после интеграционных проверок.
 
 ## Инструмент и ссылки на спецификацию, план и задачи
 
-Ветка `feature/TASK-039-CORE` от `main` `06ad465`; [impact](../specs/021-task-039-core/impact.md), [spec](../specs/021-task-039-core/spec.md), [plan](../specs/021-task-039-core/plan.md), [tasks](../specs/021-task-039-core/tasks.md), [contract](../specs/021-task-039-core/contracts/service-catalog.md), [split](../specs/021-task-039-core/dependency-clarification.md).
+Ветка `feature/TASK-039-CORE`, обновлена merge от принятой `main` `d757bf8`; [impact](../specs/021-task-039-core/impact.md), [spec](../specs/021-task-039-core/spec.md), [plan](../specs/021-task-039-core/plan.md), [tasks](../specs/021-task-039-core/tasks.md), [contract](../specs/021-task-039-core/contracts/service-catalog.md), [split](../specs/021-task-039-core/dependency-clarification.md).
 
 ## Исходная задача
 
@@ -18,7 +18,7 @@ Codex, GPT-6; отдельный субагент подготовки дета�
 
 ## Прочитанный контекст
 
-Исходная TASK-039, граф, Q09, архитектура/политики/конституция, принятые TASK-050/051/003, модели `service`/`appointment` и реальный startup `clinic_api.seed`; предварительный план TASK-052 (`006_medical_history` после TASK-007) и потребители TASK-006/011/035/036. Плановые артефакты `feature/TASK-039` перенесены в отдельный каталог и уточнены по текущему `main`.
+Исходная TASK-039, граф, Q09, архитектура/политики/конституция, ADR-001, стек, проектные навыки, модели `service`/`appointment`/`visit_service`, Alembic `006_medical_history`, существующий `clinic_api.seed`, тесты предыдущих задач и потребители TASK-006/011/035/036. Фактические FK и startup совпали с утверждённым планом.
 
 ## План агента
 
@@ -30,15 +30,24 @@ Codex, GPT-6; отдельный субагент подготовки дета�
 
 ## Изменённые файлы
 
-Только новые MD `specs/021-task-039-core/**` и этот журнал. Код и материалы `Lab-2/`, `Lab-3/Задачи/` не менялись.
+`backend/src/clinic_api/modules/scheduling/catalog.py` (четыре кода, seed, read-only lookup), `backend/src/clinic_api/modules/scheduling/router.py` (публичный список), `backend/src/clinic_api/seed.py` (общая транзакция с актами), новые unit и интеграционные тесты каталога, рабочие статусы в `specs/021-task-039-core/` и этот журнал. `Lab-2/`, `Lab-3/Задачи/`, модели, миграции и access bootstrap не менялись.
 
 ## Результаты сборки и тестов
 
-Не запускались: этап планирования без кода. Git diff и protected paths проверить перед передачей.
+На текущем этапе: `uv build` — PASS; `uv run --group dev pytest -q tests/unit` — 42 passed; `uv run --group dev pytest --collect-only -q tests/integration/test_service_catalog_mysql.py` — 2 tests collected; `ruff check src tests` и `ruff format --check` для пяти изменённых Python-файлов — PASS; `git diff --check` — PASS. Два предупреждения unit suite относятся к зависимостям FastAPI/Starlette. Живую интеграционную MySQL и Compose пока не запускали по распоряжению координатора: Docker проходил восстановление, тестовые окна выполняются последовательно. Написан `tests/integration/test_service_catalog_mysql.py` для отдельной пустой `*_test` БД с флагом `TASK039_DEDICATED_TEST_DB=1`; его результат ожидается. После этого нужны повторные static/policy и независимое ревью.
+
+### Предварительный policy-check
+
+- Правила 1, 2, 12: единый backend, изменение владельца таблицы `service` в модуле «Запись и расписание»; браузер/MySQL и границы модулей не менялись — выполнено по diff.
+- Правило 3: API соответствует `contracts/service-catalog.md`, включая публичные поля и безопасную ошибку — выполнено по unit-тесту и diff.
+- Правила 4 и 13: список не содержит персональных данных, SQLAlchemy параметризует код lookup; защищённые операции не добавлены — выполнено по diff.
+- Правило 7: схема не менялась; действующие FK `appointment`/`visit_service` имеют `ON DELETE RESTRICT` в ORM/миграциях, но фактический запрет удаления ждёт живую MySQL — не проверено полностью.
+- Правила 5, 6, 8–11, 14–16: бронирование, импорт, SMS, офлайн, резервные копии, второй фактор, страховщик и удаление медданных не затронуты TASK-039-CORE.
+- Секреты и реальные данные: не добавлялись; интеграционный тест ограничен пустой отдельной БД и безличными строками — выполнено по diff, запуск ожидается.
 
 ## Замечания независимого рецензента
 
-Ожидаются после реализации; анализ плана не заменяет независимое ревью кода.
+Ожидается отдельный сеанс после живых проверок; сам разработчик ревью не выполняет.
 
 ## Принятые и отклонённые замечания
 
@@ -46,4 +55,4 @@ Codex, GPT-6; отдельный субагент подготовки дета�
 
 ## Итоговый результат
 
-Детальный CORE план утверждён; реализация ждёт TASK-052. Исходная TASK-039 остаётся открытой до VERIFY.
+CORE реализована локально; живые проверки, независимое ревью и приёмка ещё ожидаются. Исходная TASK-039 остаётся открытой до VERIFY критериев 4–5.
