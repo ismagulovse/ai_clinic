@@ -5,15 +5,15 @@
 ## Gate
 
 - [x] T001 Студент утвердил схему и `recipient_contact NULL` вопреки ER PDF, решение записано в `.ai-log/TASK-053.md`.
-- [ ] T002 Принята TASK-052; ветка обновлена от `main`, фактический Alembic head и имена PK/FK сверены. Уточнение миграции отражено в MD до кода.
+- [x] T002 Принята TASK-052; ветка обновлена от `main` `d757bf8`, фактический Alembic head `006_medical_history` и имена PK/FK сверены. Ревизия `007_import_notification`.
 
 ## Схема и тесты
 
-- [ ] T003 Красные unit/metadata тесты `import_batch`, `import_row`, `notification`; модели и регистрация metadata.
+- [x] T003 Unit/metadata тесты `import_batch`, `import_row`, `notification`; модели и регистрация metadata. Локально 40 unit PASS.
 - [ ] T004 Линейная миграция трёх таблиц и проверка downgrade/upgrade в отдельной MySQL без изменения визитов.
 - [ ] T005 Интеграция: уникальность строки в batch, одинаковый хеш файла, две строки на результат, один batch с двумя визитами и сохранностью обеих строк при отказе удаления результата, FK/RESTRICT.
 - [ ] T006 Интеграция: уникальный `event_key`, бинарные статусы/ключ, XOR, неотрицательные попытки, `failed` без телефона и ноль попыток.
-- [ ] T007 Проверить schema-контракт для TASK-040/041; обновить `docs/current/data-model.md` и `alembic check`.
+- [ ] T007 Проверить schema-контракт для TASK-040/041; `docs/current/data-model.md` обновлён, `alembic check` ожидает MySQL окно.
 
 ## Проверка, ревью, приёмка
 
