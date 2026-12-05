@@ -6,12 +6,12 @@
 **Architecture:** модуль «Доступ» проверяет Argon2id-хеш TASK-002 и выдаёт случайный cookie-токен; MySQL хранит лишь отпечаток, срок и отзыв. React показывает вход, обязательную смену и минимальный раздел по роли. Миграция `auth_session` линейно следует за TASK-051.  
 **Tech Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, MySQL 8.4, `pwdlib[argon2]` из TASK-002; React/TypeScript/Vite.  
 **Spec:** [spec.md](spec.md), [impact.md](impact.md), [контракт](contracts/auth.md), [основания](research.md).  
-**Status:** ждёт утверждения студента; код не менялся.
+**Status:** план утверждён студентом 2026-12-05; реализация после слияния TASK-002/051/003 с фактическим Alembic head `004_immutable_consent_form`.
 
 ## Global Constraints
 
 - `Lab-2/` и 73 исходные карточки неизменны. Один backend/одна MySQL; браузер работает через API.
-- До кода обновить ветку от `main` после слияния TASK-002 и TASK-051. Их текущие рабочие ветки не считать утверждённым кодом. Принятый порядок Alembic: TASK-051 `003` → TASK-007 `004_auth_session` → TASK-052 `005`; если фактический head иной, пересмотреть MD до кода.
+- Ветка обновлена от принятого `main` после TASK-002/051/003. Фактический порядок Alembic: TASK-051 `003_schedule_appointment` → TASK-003 `004_immutable_consent_form` → TASK-007 `005_auth_session` → TASK-052 `006`. Перенумерация не меняет утверждённую схему сеанса.
 - Использовать хешер TASK-002, не заводить второй формат паролей. Сотрудников для интеграционных тестов создавать лишь синтетически в отдельной `*_test` БД: TASK-005/054 ещё не завершены.
 - Не объявлять 2FA реализованной: Q03/ADR-005 фиксируют учебное отклонение от исходного п. 4.1.5. Права на конкретные данные — TASK-009.
 - Локальный cookie действует только на loopback HTTP. Внешний режим требует HTTPS/`Secure`; TASK-055 обеспечивает развёртывание. Изменяющие auth-запросы проверяют `Origin` по явному `PUBLIC_ORIGIN`.
@@ -30,7 +30,7 @@
 | Путь | Ответственность |
 |---|---|
 | `backend/src/clinic_api/modules/access/models.py` | `AuthSession`: FK user, уникальный `token_hash`, срок, отзыв |
-| `backend/alembic/versions/004_auth_session.py` | новая линейная ревизия после фактического head TASK-051 `003` |
+| `backend/alembic/versions/005_auth_session.py` | новая линейная ревизия после фактического head TASK-003 `004` |
 | `backend/src/clinic_api/modules/access/sessions.py` | `issue_session(session,user_id,now)->(raw_token,AuthSession)`, `resolve_session(session,token,now)->UserAccount|None`, `revoke_session(...)`; криптостойкая генерация и SHA-256 отпечаток |
 | `backend/src/clinic_api/modules/access/auth.py` | `require_session` и `require_full_session` для серверных маршрутов; повторная проверка активности/флага |
 | `backend/src/clinic_api/modules/access/router.py`, `schemas.py`, `passwords.py` | login, session, me, change-initial-password, logout; единый хешер из TASK-002, общий отказ 401 |
@@ -46,7 +46,7 @@
 ### 1. Утверждение и миграция
 
 - [ ] Записать явное утверждение этого плана и решений по таблице/TTL/Origin/cookie в журнал **до** кода. Обновить ветку от принятых TASK-002 и TASK-051, сверить интерфейс хешера и Alembic head; при расхождении исправить план до реализации.
-- [ ] Добавить красный metadata-тест таблицы `auth_session` и инварианта отсутствия сырого токена. Добавить модель и ревизию `004_auth_session` после `003`; повторить unit и `alembic heads/check` на отдельной БД. Создать рабочий ADR о серверном отзыве.
+- [ ] Добавить красный metadata-тест таблицы `auth_session` и инварианта отсутствия сырого токена. Добавить модель и ревизию `005_auth_session` после `003`; повторить unit и `alembic heads/check` на отдельной БД. Создать рабочий ADR о серверном отзыве.
 
 ### 2. Проверка пароля и серверный сеанс
 
@@ -68,4 +68,4 @@
 
 1. Сеанс хранится в MySQL как отпечаток случайного токена, срок 30 минут, отзыв на logout и при смене пароля; cookie `HttpOnly`, `SameSite=Strict`, `Secure` в HTTPS. Локальный loopback HTTP — учебный режим без `Secure`, не публичный запуск.
 2. Все изменяющие auth-маршруты требуют точного совпадения `Origin` с `PUBLIC_ORIGIN`; отсутствие или чужой origin отклоняется. Браузер и API работают через один origin; настройки Compose/Vite будут отражены в README.
-3. Из-за общей цепочки Alembic реализация TASK-007 идёт после принятия TASK-002 и TASK-051, ревизия `004_auth_session`; TASK-052 следует после неё с `005`. Это рабочая координация сверх прямых зависимостей исходной карточки. Исходная реальная 2FA остаётся невыполненной согласно Q03.
+3. Из-за общей цепочки Alembic реализация TASK-007 идёт после принятых TASK-002, TASK-051 и TASK-003, ревизия `005_auth_session`; TASK-052 следует после неё с `006`. Это рабочая координация сверх прямых зависимостей исходной карточки. Исходная реальная 2FA остаётся невыполненной согласно Q03.

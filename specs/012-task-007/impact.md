@@ -11,7 +11,7 @@
 
 ## Предполагаемые файлы и интерфейсы
 
-`backend/src/clinic_api/modules/access/{router,models,passwords,session,auth}.py`, `backend/src/clinic_api/settings.py`, `backend/alembic/versions/004_auth_session.py` **после** TASK-051 `003`, `frontend/src/auth/`, `frontend/src/App.tsx`, `frontend/src/styles.css`, `frontend/nginx.conf`, `docker-compose.yml`, `.env.example`, README и рабочий ADR. Точный файловый план — в [plan.md](plan.md), HTTP-контракт — в [contracts/auth.md](contracts/auth.md).
+`backend/src/clinic_api/modules/access/{router,models,passwords,session,auth}.py`, `backend/src/clinic_api/settings.py`, `backend/alembic/versions/005_auth_session.py` **после** TASK-051 `003`, `frontend/src/auth/`, `frontend/src/App.tsx`, `frontend/src/styles.css`, `frontend/nginx.conf`, `docker-compose.yml`, `.env.example`, README и рабочий ADR. Точный файловый план — в [plan.md](plan.md), HTTP-контракт — в [contracts/auth.md](contracts/auth.md).
 
 ## Проверки по критериям
 
