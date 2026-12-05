@@ -3,7 +3,7 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [contracts/status-ui.md](contracts/status-ui.md), [quickstart.md](quickstart.md).
 **Source**: [TASK-049-FE](../../Lab-3/Задачи/TASK-049-FE.md), часть исходной [TASK-049](../../Lab-3/Задачи/TASK-049.md).
 **Dependencies**: TASK-073 завершена; TASK-049-BE владеет API-контрактом; TASK-049-DOCKER использует готовую сборку клиента.
-**Status**: план утверждён студентом; исполнение шагов начинается.
+**Status**: выполнено, принято студентом и слито в `main` 2026-12-05.
 
 ## Phase 1: Setup
 
@@ -27,7 +27,7 @@
 - [x] T008 [US3] Добавить `frontend/src/tests/setup.ts` и npm scripts; зафиксировать в `README.md` команды установки, сборки, тестов, проверки типов и локальный proxy. Проверить 5 критериев по [quickstart](quickstart.md).
 - [x] T009 Запустить в порядке конституции `npm run build` → `npm test -- --run` → совместную проверку с BE → `npm run typecheck` → `policy-check`; записать фактические команды, версии и ограничения в `.ai-log/TASK-049-FE.md`.
 - [x] T010 Коммит с `TASK-049-FE`, независимый `code-review`, решения студента по замечаниям и повторные проверки.
-- [ ] T011 После полного выполнения критериев 1–5 и итоговой приёмки студента слить `feature/TASK-049-FE` в `main`; исходную TASK-049 ещё не закрывать без Docker.
+- [x] T011 После полного выполнения критериев 1–5 и итоговой приёмки студента слить `feature/TASK-049-FE` в `main`; исходную TASK-049 ещё не закрывать без Docker.
 
 ## Dependencies and Execution Order
 
