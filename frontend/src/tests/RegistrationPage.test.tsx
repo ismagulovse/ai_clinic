@@ -5,7 +5,7 @@ import { RegistrationPage } from '../registration/RegistrationPage';
 import { submitRegistration } from '../registration/api';
 
 vi.mock('../registration/api', () => ({ submitRegistration: vi.fn() }));
-beforeEach(() => vi.mocked(submitRegistration).mockReset());
+beforeEach(() => { vi.mocked(submitRegistration).mockReset(); });
 afterEach(() => window.history.replaceState({}, '', '/'));
 
 function fillValidEmailOnly() {
@@ -72,4 +72,17 @@ it('opens the form directly at /register', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Регистрация пациента' })).toBeTruthy();
   expect(screen.queryByText('Состояние системы')).toBeNull();
+});
+
+it('aborts a pending request when the form is removed', () => {
+  vi.mocked(submitRegistration).mockImplementation((_payload, signal) => new Promise((resolve) => {
+    signal?.addEventListener('abort', () => resolve({ kind: 'error', reason: 'unavailable' }));
+  }));
+  const view = render(<RegistrationPage />);
+  fillValidEmailOnly();
+  fireEvent.click(screen.getByRole('button', { name: 'Создать профиль' }));
+  const signal = vi.mocked(submitRegistration).mock.calls[0][1];
+  expect(signal?.aborted).toBe(false);
+  view.unmount();
+  expect(signal?.aborted).toBe(true);
 });

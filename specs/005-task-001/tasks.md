@@ -1,6 +1,6 @@
 # Исполнимые шаги TASK-001
 
-**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** план утверждён студентом 2026-12-05. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
+**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** реализация и проверки выполнены; ожидает независимого ревью и итоговой приёмки. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
 
 ## 1. Подготовка
 
@@ -8,22 +8,22 @@
 
 ## 2. Валидация формы
 
-- [ ] T002 Добавить `frontend/src/tests/registration-validate.test.ts`: пустые обязательные поля, некорректная/будущая дата, контакты, несовпадающие пароли, email-only; проверить ожидаемый красный результат.
-- [ ] T003 Добавить `registration/types.ts` и `validate.ts`: `validateRegistration(values, today)` и `RegistrationPayload` без подтверждения пароля/роли; запустить T002 до зелёного.
+- [x] T002 Добавить `frontend/src/tests/registration-validate.test.ts`: пустые обязательные поля, некорректная/будущая дата, контакты, несовпадающие пароли, email-only; проверить ожидаемый красный результат.
+- [x] T003 Добавить `registration/types.ts` и `validate.ts`: `validateRegistration(values, today)` и `RegistrationPayload` без подтверждения пароля/роли; запустить T002 до зелёного.
 
 ## 3. Клиентский контракт
 
-- [ ] T004 Добавить API-тесты и расширить `health.test.ts` для `apiUrl`/старого `healthUrl`; проверить, что не принимаются origin с логином, паролем или путём.
-- [ ] T005 Расширить `config.ts`, создать `registration/api.ts` с `submitRegistration(payload, signal)`; проверить `201`, `400/409`, 404/500, неверный JSON и network, без вывода raw ответа.
+- [x] T004 Добавить API-тесты и расширить `health.test.ts` для `apiUrl`/старого `healthUrl`; проверить, что не принимаются origin с логином, паролем или путём.
+- [x] T005 Расширить `config.ts`, создать `registration/api.ts` с `submitRegistration(payload, signal)`; проверить `201`, `400/409`, 404/500, неверный JSON и network, без вывода raw ответа.
 
 ## 4. Экран
 
-- [ ] T006 Добавить `RegistrationPage.test.tsx`: полевые ошибки, SMS, pending/двойная отправка, сброс пароля на error, непарольные поля, mock-успех/ошибка, поздний ответ.
-- [ ] T007 Создать `RegistrationPage.tsx`; обновить `App.tsx` для `/register`, `styles.css` и `frontend/README.md`; тесты T006 проходят, статус `/` сохранён.
+- [x] T006 Добавить `RegistrationPage.test.tsx`: полевые ошибки, SMS, pending/двойная отправка, сброс пароля на error, непарольные поля, mock-успех/ошибка, поздний ответ.
+- [x] T007 Создать `RegistrationPage.tsx`; обновить `App.tsx` для `/register`, `styles.css` и `frontend/README.md`; тесты T006 проходят, статус `/` сохранён.
 
 ## 5. Проверки, ревью, приёмка
 
-- [ ] T008 Выполнить build → unit → доступную интеграционную проверку (живой backend до TASK-002 возвращает ошибку) → typecheck → policy-check. Открыть `/register` на 360/1280 px. Записать точные команды/результаты в журнал.
+- [x] T008 Выполнить build → unit → доступную интеграционную проверку (живой backend до TASK-002 возвращает ошибку) → typecheck → policy-check. Открыть `/register` на 360/1280 px. Записать точные команды/результаты в журнал.
 - [ ] T009 Содержательные коммиты TASK-001, независимый code-review, решения студента по существенным замечаниям и исправления с повторной проверкой.
 - [ ] T010 После выполнения критериев 1–6 получить приёмку студента, затем слить `feature/TASK-001` в `main`. TASK-002 выполняет серверное создание профиля отдельно.
 
