@@ -1,6 +1,6 @@
 # Предлагаемая SQL-схема TASK-050
 
-Этот документ фиксирует решение для утверждения; он не является выполненной миграцией. Типы ориентированы на MySQL 8.4 и SQLAlchemy 2.1. PK `BIGINT` с `AUTO_INCREMENT`, FK `BIGINT`, текстовые ключи `VARCHAR` с указанными пределами, даты `DATE`, время `DATETIME` в UTC. FK `ON DELETE RESTRICT`; каскадного удаления истории нет. Имена ограничений фиксируются в ревизиях и тестах.
+Этот документ фиксирует утверждённую студентом схему, реализованную миграциями TASK-050. Типы ориентированы на MySQL 8.4 и SQLAlchemy 2.1. PK `BIGINT` с `AUTO_INCREMENT`, FK `BIGINT`, текстовые ключи `VARCHAR` с указанными пределами, даты `DATE`, время `DATETIME` в UTC. FK `ON DELETE RESTRICT`; каскадного удаления истории нет. Имена ограничений фиксируются в ревизиях и тестах.
 
 | Таблица | Поля сверх PK | Ограничения |
 |---|---|---|
@@ -14,6 +14,6 @@
 | `service(service_id)` | `code VARCHAR(64)`, `name VARCHAR(255)`, `kind VARCHAR(32)`, `default_analyte_code VARCHAR(64) NULL`, `archived_at DATETIME NULL` | `code`, `name`, `kind` NOT NULL; UNIQUE `code`; CHECK `kind IN ('consultation','analysis')` |
 | `doctor_service` | `doctor_id`, `service_id` | Составной PK (`doctor_id`,`service_id`); оба NOT NULL и FK к `doctor`/`service` |
 
-Ревизия A создаёт первые восемь таблиц. Ревизия B добавляет `doctor_service`, что позволяет проверить сохранность заполненных профилей при следующей миграции. В рабочие `docs/current/data-model.md` и все три DBML-листа при реализации добавляются `admin_profile`, `doctor.position`, `user_account.must_change_initial_password` и владельцы таблиц. Повторяющиеся определения таблиц в DBML-листах остаются согласованными.
+Ревизия A создаёт первые восемь таблиц. Ревизия B добавляет `doctor_service`, что позволяет проверить сохранность заполненных профилей при следующей миграции. Рабочие `docs/current/data-model.md` и все три DBML-листа дополнены `admin_profile`, `doctor.position`, `user_account.must_change_initial_password` и владельцами таблиц. Повторяющиеся определения таблиц в DBML-листах согласованы.
 
 `doctor.full_name` является единственным хранимым ФИО врача; `admin_profile.full_name` — администратора. Отдельная общая `employee_profile` не создаётся, чтобы не дублировать ФИО врача. Соответствие `role` и наличия профильной строки проверят операции TASK-002/005/006, а не отдельная миграция. Запрет пустого страховщика реализован CHECK в БД и нормализацией trim в будущей операции TASK-012; миграция не объявляет страховую проверку действующей.

@@ -21,6 +21,8 @@ TASK-050 integration tests require a **separate, empty, disposable** MySQL datab
 TASK050_DEDICATED_TEST_DB=1 uv run pytest -m integration tests/integration/test_common_migrations.py
 ```
 
+In PowerShell, set `$env:TASK050_DEDICATED_TEST_DB = '1'` first and run `uv run pytest -m integration tests/integration/test_common_migrations.py` on the next line.
+
 The tests use fictional accounts, policies, and consent references. They never migrate the ordinary `DATABASE_URL`.
 
 Checks, in project order:
