@@ -10,7 +10,7 @@
 
 Docker Engine и Compose V2 нужны на компьютере. Python, Node.js и MySQL устанавливать на хосте не требуется. В этой ветке пока нет исходников TASK-049-BE/FE, поэтому сборка и совместный запуск станут доступны после их интеграции. Локальный HTTP предназначен только для учебной проверки; HTTPS и эксплуатационное развёртывание относятся к TASK-055.
 
-Из корня проекта скопируйте `.env.example` в `.env` (`Copy-Item .env.example .env` в PowerShell или `cp .env.example .env` в Unix shell). Замените все учебные заполнители на новые локальные значения. Для имени БД, пользователя и пароля используйте URL-безопасные символы (латинские буквы, цифры, `_`, `-`), поскольку Compose передаёт их в `DATABASE_URL`. Файл `.env` игнорируется Git; не используйте рабочие реквизиты или медицинские данные.
+Из корня проекта скопируйте `.env.example` в `.env` (`Copy-Item .env.example .env` в PowerShell или `cp .env.example .env` в Unix shell). Замените все учебные заполнители на новые локальные значения. Имя тестовой БД должно оканчиваться на `_test`, как в примере `clinic_demo_test`: это требуется защитой интеграционных тестов BE. Для имени БД, пользователя и пароля используйте URL-безопасные символы (латинские буквы, цифры, `_`, `-`), поскольку Compose передаёт их в `DATABASE_URL`. Файл `.env` игнорируется Git; не используйте рабочие реквизиты или медицинские данные.
 
 ```sh
 docker compose config --quiet
@@ -44,10 +44,10 @@ docker run --rm clinic-client-test
 
 Для статических проверок запустите `docker run --rm clinic-backend-test ruff check .` и `docker run --rm clinic-client-test npm run typecheck`. Интеграционные тесты BE требуют отдельной БД `*_test` и `TEST_DATABASE_URL`; их порядок описан в `backend/README.md` после интеграции.
 
-Обычная остановка `docker compose down` сохраняет именованный том `clinic_mysql_data`. Чтобы проверить это без медицинских данных, откройте тестовую MySQL через `docker compose exec db mysql -u root -p`, введите локальный root-пароль из `.env` в интерактивном приглашении и выполните SQL, заменив `clinic_demo` на `MYSQL_DATABASE` из `.env`:
+Обычная остановка `docker compose down` сохраняет именованный том `clinic_mysql_data`. Чтобы проверить это без медицинских данных, откройте тестовую MySQL через `docker compose exec db mysql -u root -p`, введите локальный root-пароль из `.env` в интерактивном приглашении и выполните SQL, заменив `clinic_demo_test` на `MYSQL_DATABASE` из `.env`:
 
 ```sql
-USE clinic_demo;
+USE clinic_demo_test;
 CREATE TABLE IF NOT EXISTS docker_marker (id INT PRIMARY KEY);
 INSERT IGNORE INTO docker_marker VALUES (1);
 SELECT id FROM docker_marker;
