@@ -6,7 +6,9 @@ After Alembic, the runtime seeds three fictional educational consent revisions b
 
 `GET /api/access/consent-documents` returns exactly the three current, required revisions for the clinic date. `GET /api/access/consent-documents/{id}` reads an earlier revision by stable ID. An unavailable text, missing/ambiguous revision or database failure returns a safe 503; an unknown ID returns 404. Both endpoints are public, read-only and contain no patient information. Recording the patient's choice belongs to TASK-004.
 
-The TASK-003 integration tests require a distinct, empty, disposable `*_test` MySQL database, `TEST_DATABASE_URL`, and `TASK003_DEDICATED_TEST_DB=1`. They refuse a nonempty database and remove only tables they create: `uv run pytest -m integration tests/integration/test_consent_documents.py`.
+Migration `004_immutable_consent_form` follows TASK-051 revision 003 and prevents UPDATE/DELETE of published consent rows with MySQL triggers. New revisions remain insertable. The local Compose MySQL sets `log_bin_trust_function_creators=1` so the application migration account can create those triggers while binary logging is enabled. An external MySQL must grant the migration account sufficient privilege or configure the same setting before upgrade. The seed runs after migration 004.
+
+The TASK-003 integration tests require a distinct, empty, disposable `*_test` MySQL database, `TEST_DATABASE_URL`, and `TASK003_DEDICATED_TEST_DB=1`. They refuse a nonempty database and remove only tables they create: `uv run pytest -m integration tests/integration/test_consent_documents.py`. If a dedicated MySQL has binary logging enabled, its administrator must set `log_bin_trust_function_creators=1` for the trigger migration.
 
 Requires Python 3.12, `uv`, and a local MySQL test instance. From `backend/`:
 

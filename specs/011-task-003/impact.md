@@ -1,6 +1,6 @@
 # TASK-003 — анализ влияния
 
-**Источник:** [TASK-003](../../Lab-3/Задачи/TASK-003.md), ТЗ таблица 1 и таблица 8 п. 1.2; [Q01](../../Lab-2/planning/decisions.md), [рабочая модель](../../docs/current/data-model.md). **Зависимости:** TASK-049 и TASK-050 завершены. TASK-004 позже сохраняет факт подписания; TASK-002 в работе и изменит тот же модуль «Доступ».
+**Источник:** [TASK-003](../../Lab-3/Задачи/TASK-003.md), ТЗ таблица 1 и таблица 8 п. 1.2; [Q01](../../Lab-2/planning/decisions.md), [рабочая модель](../../docs/current/data-model.md). **Зависимости:** TASK-049, TASK-050, TASK-002 и TASK-051 завершены. TASK-004 позже сохраняет факт подписания.
 
 | Критерий | Затронутый результат | Проверка |
 |---|---|---|
@@ -14,7 +14,9 @@
 
 Модуль «Доступ» владеет `consent_form`; браузер читает его через API. Схема TASK-050 содержит номер, версию, заголовок, `document_ref`, дату действия и обязательность, но **тексты ещё не созданы**. TASK-003 добавляет три учебных текста и идемпотентную загрузку редакций, публичные операции чтения списка текущих и отдельной редакции, экран. `patient_consent` не изменяется; запись согласия и права относятся к TASK-004/009. Для новых версий нужна неизменная ссылка на текст: предлагается SHA-256-addressed ресурс с проверкой digest при чтении, без новой таблицы. Новая редакция имеет новый `consent_form_id`, прежняя строка и ресурс остаются доступными; общий `document_number` связывает версии. Это предлагаемая трактовка критерия 4 для утверждения студентом.
 
-Предполагаемые файлы: `backend/src/clinic_api/modules/access/consents/` (ресурсы, seed, query, router), `backend/src/clinic_api/modules/access/router.py`, `backend/src/clinic_api/seed.py`, `backend/Dockerfile`, `backend/pyproject.toml`, `frontend/src/consents/`, `frontend/src/App.tsx`, `frontend/src/config.ts`, `frontend/src/registration/RegistrationPage.tsx`, тесты backend/frontend, README и API-контракт. Схема MySQL не меняется. Если другая ветка изменит access router/App/Dockerfile, обновить эту ветку от принятого `main` до кода и повторить затронутые проверки.
+Реализация затронула `backend/src/clinic_api/modules/access/consents/`, `backend/src/clinic_api/modules/access/router.py`, `backend/src/clinic_api/seed.py`, `backend/Dockerfile`, `frontend/src/consents/`, `frontend/src/App.tsx`, `frontend/src/config.ts`, `frontend/src/registration/RegistrationPage.tsx`, тесты и документацию. Wheel включил текстовые ресурсы без изменения `pyproject.toml`.
+
+**Дополнение после независимого ревью и решения студента:** прямой `UPDATE` строки мог заменить `document_ref` другим валидным SHA-256 ресурсом при том же `consent_form_id`; клиент мог связать два флажка при повторном `id` в некорректном ответе. Приняты оба исправления. Миграция `004_immutable_consent_form` идёт после `003_schedule_appointment`, запрещает `UPDATE` и `DELETE` опубликованных строк MySQL-триггерами, а новые редакции добавляются `INSERT`. Рабочая модель данных обновлена; прежние `Lab-2/` и `Lab-3/Задачи/` не меняются. Клиент отклоняет повторяющиеся ID. Учебный Compose задаёт `log_bin_trust_function_creators=1`, иначе MySQL 8.4 с binary log не разрешает обычному пользователю создавать триггеры. Для внешнего MySQL миграцию должен проводить пользователь с достаточными правами или сервер с этим параметром. Тесты старых миграций TASK-050/051 привязаны к конкретной ревизии, чтобы добавление 004 не меняло предмет их проверки. План TASK-007 после слияния должен использовать следующий номер ревизии 005.
 
 ## Правила и риски
 

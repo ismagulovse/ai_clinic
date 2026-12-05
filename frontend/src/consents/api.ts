@@ -36,6 +36,7 @@ export async function fetchConsentDocuments(signal?: AbortSignal): Promise<Conse
     if (typeof body !== 'object' || body === null || !('documents' in body)) return { kind: 'error' };
     const documents = body.documents;
     if (!Array.isArray(documents) || documents.length !== 3 || !documents.every((item, index) => isDocument(item, expectedNumbers[index]))) return { kind: 'error' };
+    if (new Set(documents.map((document) => document.id)).size !== 3) return { kind: 'error' };
     return { kind: 'ready', documents };
   } catch {
     return { kind: 'error' };

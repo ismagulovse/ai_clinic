@@ -21,6 +21,7 @@ it('uses safe API origin and accepts only a full three-document response', async
 it.each([
   { documents: documents.slice(0, 2) },
   { documents: [documents[0], documents[0], documents[2]] },
+  { documents: [documents[0], { ...documents[1], id: documents[0].id }, documents[2]] },
   { documents: [{ ...documents[0], text: '' }, documents[1], documents[2]] },
   { documents: [{ ...documents[0], required: false }, documents[1], documents[2]] },
 ])('rejects an incomplete or invalid document set', async (body) => {

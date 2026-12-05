@@ -1,6 +1,7 @@
 """Consent version selection and immutable seed on a dedicated live MySQL."""
 
 import os
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -8,9 +9,16 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import DBAPIError
 
 from clinic_api.main import create_app
-from clinic_api.modules.access.consents.catalog import CATALOG, load_text
+from clinic_api.modules.access.consents import seed as consent_seed
+from clinic_api.modules.access.consents import service as consent_service
+from clinic_api.modules.access.consents.catalog import (
+    CATALOG,
+    ConsentCatalogError,
+    load_text,
+)
 from clinic_api.modules.access.consents.seed import ConsentSeedConflict, seed_consents
 from clinic_api.modules.access.consents.service import (
     ConsentDocumentsUnavailable,
@@ -53,7 +61,9 @@ def consent_db():
         engine.dispose()
 
 
-def test_seed_is_idempotent_and_rejects_replacing_existing_revision(consent_db):
+def test_seed_is_idempotent_and_rejects_replacing_existing_revision(
+    consent_db, monkeypatch
+):
     engine, _ = consent_db
     with engine.begin() as connection:
         rows = connection.execute(
@@ -70,14 +80,43 @@ def test_seed_is_idempotent_and_rejects_replacing_existing_revision(consent_db):
             text("SELECT COUNT(*) FROM consent_form")
         ).scalar_one()
         assert count == 3
-        connection.execute(
-            text("UPDATE consent_form SET title='changed' WHERE consent_form_id=:id"),
-            {"id": old_id},
+        monkeypatch.setattr(
+            consent_seed,
+            "CATALOG",
+            (replace(CATALOG[0], title="changed"), *CATALOG[1:]),
         )
         with pytest.raises(ConsentSeedConflict):
             seed_consents(connection)
         assert load_text(old_ref) == old_text
         assert old_number == CATALOG[0].number
+
+
+def test_published_row_cannot_change_to_another_valid_text_or_be_deleted(consent_db):
+    engine, _ = consent_db
+    with engine.begin() as connection:
+        old_id = connection.execute(
+            text(
+                "SELECT consent_form_id FROM consent_form "
+                "WHERE document_number='123/2021'"
+            )
+        ).scalar_one()
+    with pytest.raises(DBAPIError):
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE consent_form SET document_ref=:ref "
+                    "WHERE consent_form_id=:id"
+                ),
+                {"ref": FUTURE_REF, "id": old_id},
+            )
+    with pytest.raises(DBAPIError):
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM consent_form WHERE consent_form_id=:id"),
+                {"id": old_id},
+            )
+    with engine.begin() as connection:
+        assert document_by_id(connection, old_id).text == load_text(CATALOG[0].ref)
 
 
 def test_future_revision_preserves_old_id_and_text(consent_db):
@@ -113,8 +152,10 @@ def test_future_revision_preserves_old_id_and_text(consent_db):
             current_documents(connection, date(2099, 1, 1))
 
 
-def test_api_is_public_read_only_and_fails_closed_on_missing_text(consent_db):
-    engine, url = consent_db
+def test_api_is_public_read_only_and_fails_closed_on_missing_text(
+    consent_db, monkeypatch
+):
+    _, url = consent_db
     client = TestClient(create_app(Settings(database_url=url)))
     listed = client.get("/api/access/consent-documents")
     assert listed.status_code == 200
@@ -129,11 +170,10 @@ def test_api_is_public_read_only_and_fails_closed_on_missing_text(consent_db):
     assert "document_ref" not in detail.text
     assert "patient_consent" not in detail.text
     assert client.get("/api/access/consent-documents/999999").status_code == 404
-    with engine.begin() as connection:
-        connection.execute(
-            text("UPDATE consent_form SET document_ref=:ref WHERE consent_form_id=:id"),
-            {"ref": "sha256:" + "0" * 64, "id": old_id},
-        )
+    def unavailable_text(_ref: str) -> str:
+        raise ConsentCatalogError("test unavailable text")
+
+    monkeypatch.setattr(consent_service, "load_text", unavailable_text)
     broken = client.get("/api/access/consent-documents")
     assert broken.status_code == 503
     assert broken.json()["error"]["code"] == "consent_documents_unavailable"
