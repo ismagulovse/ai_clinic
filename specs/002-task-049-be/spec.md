@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/TASK-049-BE`
 **Created**: 2026-12-05
-**Status**: планирование; реализация ожидает подтверждения студента
+**Status**: TASK-049-BE выполнена, проверена, принята студентом и слита в `main`
 **Input**: [исходная TASK-049](../../Lab-3/Задачи/TASK-049.md), [подзадача TASK-049-BE](../../Lab-3/Задачи/TASK-049-BE.md), [принятый комплект](../../docs/current/README.md).
 
 ## User Scenarios & Testing
