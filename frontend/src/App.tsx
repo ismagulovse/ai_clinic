@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchHealth, type HealthState } from './api/health';
 import { HealthStatus } from './components/HealthStatus';
+import { RegistrationPage } from './registration/RegistrationPage';
 
-export default function App() {
+function StatusPage() {
   const [state, setState] = useState<HealthState | 'loading'>('loading');
   const active = useRef<AbortController | null>(null);
   const requestId = useRef(0);
@@ -35,7 +36,12 @@ export default function App() {
         <p className="intro">Проверка доступности сервера и базы данных</p>
         <HealthStatus state={state} />
         <button type="button" onClick={check} disabled={state === 'loading'}>Повторить проверку</button>
+        <a className="page-link" href="/register">Регистрация пациента</a>
       </section>
     </main>
   );
+}
+
+export default function App() {
+  return window.location.pathname === '/register' ? <RegistrationPage /> : <StatusPage />;
 }

@@ -23,3 +23,16 @@ button { margin-top: 24px; width: 100%; min-height: 48px; border: 0; border-radi
 button:hover:not(:disabled) { background: #11513f; }
 button:focus-visible { outline: 3px solid #7fc8b3; outline-offset: 3px; }
 button:disabled { opacity: .55; cursor: wait; }
+.page-link { display: block; margin-top: 18px; color: #176653; text-align: center; font-weight: 650; }
+.page-link:focus-visible { outline: 3px solid #7fc8b3; outline-offset: 3px; }
+.registration-card { margin-block: 24px; }
+.registration-card form { display: grid; gap: 18px; }
+.form-field { display: grid; gap: 6px; min-width: 0; }
+.form-field label { font-weight: 650; }
+.form-field input { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #91aaa2; border-radius: 8px; font: inherit; color: inherit; background: #fff; }
+.form-field input:focus-visible { outline: 3px solid #7fc8b3; outline-offset: 1px; }
+.form-field input[aria-invalid="true"] { border-color: #9d3b2f; }
+.field-error, .submit-error { margin: 0; color: #9d3b2f; line-height: 1.4; }
+.field-hint { margin: 0; color: #536963; font-size: .875rem; }
+.submit-error { padding: 12px; border-radius: 8px; background: #fff3e8; }
+.registration-card button { margin-top: 4px; }
