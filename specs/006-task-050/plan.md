@@ -37,7 +37,7 @@
 | `backend/tests/integration/test_common_migrations.py` | Применение ревизий на отдельной живой MySQL, дубликаты/FK/CHECK/ведущие нули/сохранность данных |
 | `backend/Dockerfile` | Alembic и ревизии в runtime; upgrade до запуска приложения |
 | `backend/README.md`, корневой `README.md` | Команды миграции, тестирования, порядок startup и ограничение на данные |
-| `docs/current/data-model.md`, две рабочие DBML | Согласование фактической схемы и дополнений Q02 |
+| `docs/current/data-model.md`, три рабочие DBML | Согласование фактической схемы и дополнений Q02 |
 
 ## Task 1: зафиксировать контракт схемы
 
