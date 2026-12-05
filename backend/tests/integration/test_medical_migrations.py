@@ -437,7 +437,13 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
         id=performed,
     )
 
-    snapshot = '["' + "a" * 1300 + '","tail"]'
+    snapshot = (
+        '[{"review_id":'
+        + str(review)
+        + ',"padding":"'
+        + "a" * 1300
+        + '","marker":"tail"}]'
+    )
     insert(
         engine,
         (
@@ -463,10 +469,9 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
     )
     reject(
         engine,
-        "UPDATE deletion_operation SET file_refs='["
-        + '"changed"'
-        + "]' WHERE operation_key='op052'",
+        "UPDATE deletion_operation SET file_refs=:changed WHERE operation_key='op052'",
         1644,
+        changed='["changed"]',
     )
     reject(engine, "DELETE FROM deletion_operation WHERE operation_key='op052'", 1644)
     reject(
