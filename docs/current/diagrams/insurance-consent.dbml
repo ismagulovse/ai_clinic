@@ -49,6 +49,7 @@ Table insurance_policy {
 
   indexes {
     (policy_type, insurer_name, policy_number) [unique]
+    (patient_id, policy_id) [unique]
   }
 }
 
@@ -58,13 +59,16 @@ Table appointment {
   slot_id bigint [not null]
   service_id bigint [not null, note: 'Услуга выбранного врача; связь показана на листе визита']
   policy_id bigint [not null]
-  status varchar [not null]
+  request_id varchar [not null, unique]
+  status varchar [not null, default: 'booked']
+  booking_source varchar [not null, note: 'patient, admin, offline, live_queue']
   reason text
   late_notice_at datetime [note: 'Ожидаемая неявка, слот сохраняется']
   policy_status_at_booking varchar
   policy_checked_at datetime
   created_at datetime [not null]
   archived_at datetime
+  active_slot_id bigint [unique, note: 'STORED generated: NULL для cancelled, иначе slot_id']
 
   }
 
@@ -101,6 +105,6 @@ Ref: user_account.user_id - doctor.user_id [delete: restrict]
 Ref: user_account.user_id - admin_profile.user_id [delete: restrict]
 Ref: insurance_policy.patient_id > patient.patient_id [delete: restrict]
 Ref: appointment.patient_id > patient.patient_id [delete: restrict]
-Ref: appointment.policy_id > insurance_policy.policy_id [delete: restrict]
+Ref: appointment.(patient_id, policy_id) > insurance_policy.(patient_id, policy_id) [delete: restrict]
 Ref: patient_consent.patient_id > patient.patient_id [delete: restrict]
 Ref: patient_consent.consent_form_id > consent_form.consent_form_id [delete: restrict]

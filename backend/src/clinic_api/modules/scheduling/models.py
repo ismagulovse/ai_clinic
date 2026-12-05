@@ -4,12 +4,16 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
+    Computed,
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     PrimaryKeyConstraint,
     String,
+    Text,
     UniqueConstraint,
     text,
 )
@@ -21,6 +25,7 @@ from clinic_api.database import Base
 class InsurancePolicy(Base):
     __tablename__ = "insurance_policy"
     __table_args__ = (
+        UniqueConstraint("patient_id", "policy_id", name="uq_policy_patient_identity"),
         UniqueConstraint(
             "policy_type", "insurer_name", "policy_number", name="uq_policy_identity"
         ),
@@ -100,4 +105,94 @@ class DoctorService(Base):
             "service.service_id", name="fk_doctor_service_service", ondelete="RESTRICT"
         ),
         nullable=False,
+    )
+
+
+class ScheduleSlot(Base):
+    __tablename__ = "schedule_slot"
+    __table_args__ = (
+        UniqueConstraint("doctor_id", "starts_at", name="uq_schedule_doctor_start"),
+        CheckConstraint("ends_at > starts_at", name="ck_schedule_interval"),
+    )
+
+    slot_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=True
+    )
+    doctor_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("doctor.doctor_id", name="fk_slot_doctor", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    ends_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    is_open: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("1")
+    )
+
+
+class Appointment(Base):
+    __tablename__ = "appointment"
+    __table_args__ = (
+        UniqueConstraint("request_id", name="uq_appointment_request_id"),
+        UniqueConstraint("active_slot_id", name="uq_appointment_active_slot"),
+        ForeignKeyConstraint(
+            ["patient_id", "policy_id"],
+            ["insurance_policy.patient_id", "insurance_policy.policy_id"],
+            name="fk_appointment_policy_patient",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "status COLLATE utf8mb4_bin IN "
+            "('booked', 'confirmed', 'completed', 'cancelled', 'no_show')",
+            name="ck_appointment_status",
+        ),
+        CheckConstraint(
+            "booking_source COLLATE utf8mb4_bin IN "
+            "('patient', 'admin', 'offline', 'live_queue')",
+            name="ck_appointment_source",
+        ),
+    )
+
+    appointment_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=True
+    )
+    patient_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "patient.patient_id", name="fk_appointment_patient", ondelete="RESTRICT"
+        ),
+        nullable=False,
+    )
+    slot_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "schedule_slot.slot_id", name="fk_appointment_slot", ondelete="RESTRICT"
+        ),
+        nullable=False,
+    )
+    service_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "service.service_id", name="fk_appointment_service", ondelete="RESTRICT"
+        ),
+        nullable=False,
+    )
+    policy_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'booked'")
+    )
+    booking_source: Mapped[str] = mapped_column(String(16), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text)
+    late_notice_at: Mapped[datetime | None] = mapped_column(DateTime)
+    policy_status_at_booking: Mapped[str | None] = mapped_column(String(16))
+    policy_checked_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime)
+    active_slot_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        Computed(
+            "CASE WHEN status = 'cancelled' THEN NULL ELSE slot_id END", persisted=True
+        ),
+        nullable=True,
     )

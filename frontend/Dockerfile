@@ -9,6 +9,8 @@ CMD ["npm", "test", "--", "--run"]
 
 FROM dependencies AS build
 COPY . .
+ARG VITE_CLINIC_TIMEZONE=Europe/Moscow
+ENV VITE_CLINIC_TIMEZONE=$VITE_CLINIC_TIMEZONE
 RUN npm run build
 
 FROM nginx:1.28-alpine AS runtime
