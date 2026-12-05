@@ -1,6 +1,6 @@
 # Tasks: TASK-051 — миграции расписания и записей
 
-**Source:** [TASK-051](../../Lab-3/Задачи/TASK-051.md). **Spec/plan:** [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md). **Dependency:** TASK-050 завершена; TASK-039 seed не блокирует схему. **Role:** серверный агент, независимый рецензент. **Status:** реализовано, проверено, принято студентом 2026-12-05; слияние разрешено.
+**Source:** [TASK-051](../../Lab-3/Задачи/TASK-051.md). **Spec/plan:** [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md). **Dependency:** TASK-050 завершена; TASK-039 seed не блокирует схему. **Role:** серверный агент, независимый рецензент. **Status:** реализовано, проверено, принято студентом и слито в `main` 2026-12-05.
 
 ## Phase 1 — согласование
 
