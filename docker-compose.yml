@@ -25,6 +25,7 @@ services:
       DATABASE_URL: "mysql+pymysql://${MYSQL_USER:?Set MYSQL_USER in .env}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db:3306/${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}"
       ENVIRONMENT: local
       CLINIC_TIMEZONE: "${CLINIC_TIMEZONE:-Europe/Moscow}"
+      PUBLIC_ORIGIN: "http://127.0.0.1:${CLIENT_PORT:-8080}"
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +38,7 @@ services:
 
   db:
     image: mysql:8.4.13
+    command: ["--log-bin-trust-function-creators=1"]
     environment:
       MYSQL_DATABASE: "${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}"
       MYSQL_USER: "${MYSQL_USER:?Set MYSQL_USER in .env}"

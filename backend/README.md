@@ -1,5 +1,15 @@
 # Clinic API scaffold (TASK-049-BE)
 
+## Educational consent documents (TASK-003)
+
+After Alembic, the runtime seeds three fictional educational consent revisions before Uvicorn starts. The seed is idempotent and refuses to overwrite an existing `(document_number, version)` with different metadata. Text files are immutable SHA-256-addressed package resources; a narrowly scoped `.gitattributes` rule preserves their bytes across Windows checkout. To seed a manually migrated local database, run `uv run python -m clinic_api.seed`.
+
+`GET /api/access/consent-documents` returns exactly the three current, required revisions for the clinic date. `GET /api/access/consent-documents/{id}` reads an earlier revision by stable ID. An unavailable text, missing/ambiguous revision or database failure returns a safe 503; an unknown ID returns 404. Both endpoints are public, read-only and contain no patient information. Recording the patient's choice belongs to TASK-004.
+
+Migration `004_immutable_consent_form` follows TASK-051 revision 003 and prevents UPDATE/DELETE of published consent rows with MySQL triggers. New revisions remain insertable. The local Compose MySQL sets `log_bin_trust_function_creators=1` so the application migration account can create those triggers while binary logging is enabled. An external MySQL must grant the migration account sufficient privilege or configure the same setting before upgrade. The seed runs after migration 004.
+
+The TASK-003 integration tests require a distinct, empty, disposable `*_test` MySQL database, `TEST_DATABASE_URL`, and `TASK003_DEDICATED_TEST_DB=1`. They refuse a nonempty database and remove only tables they create: `uv run pytest -m integration tests/integration/test_consent_documents.py`. If a dedicated MySQL has binary logging enabled, its administrator must set `log_bin_trust_function_creators=1` for the trigger migration.
+
 Requires Python 3.12, `uv`, and a local MySQL test instance. From `backend/`:
 
 ```sh
@@ -40,6 +50,10 @@ TASK051_DEDICATED_TEST_DB=1 uv run pytest -m integration tests/integration/test_
 ```
 
 In PowerShell, set `$env:TASK051_DEDICATED_TEST_DB = '1'` before running `uv run pytest -m integration tests/integration/test_schedule_migrations.py`. The Compose runtime applies revision `003_schedule_appointment` automatically on startup; `uv run alembic heads` should list one head. This migration does not implement booking, patient limits, cancellations or notifications.
+
+TASK-007 adds migration `005_auth_session` after TASK-003 `004_immutable_consent_form`. `PUBLIC_ORIGIN` must be the exact browser origin (for Vite development, `http://127.0.0.1:5173`; for Compose it is derived from `CLIENT_PORT`). Local HTTP is allowed only on loopback. Outside local loopback `PUBLIC_ORIGIN` must use HTTPS, which enables `Secure` on the cookie. POST `/api/access/login`, `/change-initial-password`, and `/logout` reject a missing or different `Origin`. The session expires after 30 minutes, is revoked in MySQL on logout and first-password change, and stores only a SHA-256 token fingerprint. Real 2FA remains outside TASK-007.
+
+For live TASK-007 tests, use an initially empty, disposable database ending `_test`, distinct from `DATABASE_URL`; set `TEST_DATABASE_URL` and `TASK007_DEDICATED_TEST_DB=1`, then run `uv run pytest tests/integration/test_auth_mysql.py`. The test creates synthetic accounts and removes only its own tables. The regular Compose database is not a test target.
 
 Checks, in project order:
 

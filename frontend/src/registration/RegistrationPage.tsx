@@ -76,6 +76,7 @@ export function RegistrationPage() {
           <h1 id="page-title">Профиль создан</h1>
           <p>Номер пациента: {patientNumber}</p>
           <p>Следующий шаг — согласия. До их подтверждения запись на приём недоступна.</p>
+          <a className="page-link" href="/consents">Ознакомиться с согласиями</a>
         </section>
       </main>
     );
