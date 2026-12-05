@@ -1,9 +1,9 @@
 # Feature Specification: TASK-002 — серверная регистрация пациента
 
-**Feature Branch:** `feature/TASK-002`  
-**Created:** 2026-12-05  
-**Status:** анализ и план подготовлены; реализация ждёт явного утверждения студента  
-**Source:** [TASK-002](../../Lab-3/Задачи/TASK-002.md), ТЗ таблица 8 пп. 1.1 и 1.3; [TASK-001 API](../005-task-001/contracts/registration-api.md), [TASK-050 схема](../006-task-050/data-model.md).  
+**Feature Branch:** `feature/TASK-002`
+**Created:** 2026-12-05
+**Status:** анализ и план подготовлены; реализация ждёт явного утверждения студента
+**Source:** [TASK-002](../../Lab-3/Задачи/TASK-002.md), ТЗ таблица 8 пп. 1.1 и 1.3; [TASK-001 API](../005-task-001/contracts/registration-api.md), [TASK-050 схема](../006-task-050/data-model.md).
 **Dependencies:** TASK-001 и TASK-050 завершены и слиты в `main`. **Role:** новый пациент.
 
 ## Сценарий 1 — создать профиль
