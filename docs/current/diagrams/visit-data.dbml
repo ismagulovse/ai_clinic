@@ -93,7 +93,7 @@ Table lab_result {
   result_id bigint [pk, not null]
   visit_service_id bigint [not null]
   analyte_code varchar [not null]
-  result_value decimal [not null]
+  result_value decimal(20,8) [not null]
   result_unit varchar [not null]
   collected_on date [not null]
   recorded_at datetime [not null]
@@ -109,6 +109,7 @@ Table visit_diagnosis {
   diagnosis_code varchar
   diagnosis_text text [not null]
   is_primary boolean [not null]
+  primary_visit_id bigint [unique, note: 'STORED generated: visit_id для основного диагноза, иначе NULL']
 
 }
 
@@ -135,6 +136,17 @@ Table medical_document {
   signature_ref varchar
 
 
+}
+
+Table deletion_operation {
+  operation_key varchar(64) [pk, not null]
+  selected_set json [not null, note: 'Неизменяемый снимок выбранных строк']
+  file_refs json [not null, note: 'Неизменяемый снимок файлов']
+  status varchar(16) [not null, note: 'prepared, files_pending, failed, completed']
+  error_message text
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  completed_at datetime
 }
 
 Table review {
