@@ -1,6 +1,6 @@
 # Исполнимые шаги TASK-001
 
-**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** реализовано, проверено и принято студентом 2026-12-05; слияние разрешено. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
+**Source:** [TASK-001](../../Lab-3/Задачи/TASK-001.md), ТЗ таблица 8 пп. 1.1/1.3. **Role:** пациент. **Dependency:** TASK-049 завершена; TASK-002 — следующий потребитель. **Status:** реализовано, проверено, принято студентом и слито в `main` 2026-12-05. [Spec](spec.md) · [Plan](plan.md) · [Impact](impact.md) · [API contract](contracts/registration-api.md).
 
 ## 1. Подготовка
 
