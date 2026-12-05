@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/TASK-073`
 **Created**: 2026-12-05
-**Status**: критерий 4 открыт после второго независимого ревью; TASK-073 не завершена
+**Status**: принятая правка критерия 4 оформлена в Markdown; ожидается повторное ревью и приёмка
 **Input**: [TASK-073](../../Lab-3/Задачи/TASK-073.md), [решения Q01–Q13](../../Lab-2/planning/decisions.md), [конституция](../../.specify/memory/constitution.md).
 
 ## User Scenarios & Testing *(mandatory)*
