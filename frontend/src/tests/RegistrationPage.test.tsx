@@ -67,6 +67,15 @@ it('does not submit a future birth date', () => {
   expect(screen.getByText(/корректную дату рождения/)).toBeTruthy();
 });
 
+it('does not submit a separator-only phone even when email is valid', () => {
+  render(<RegistrationPage />);
+  fillValidEmailOnly();
+  fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '---' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Создать профиль' }));
+  expect(submitRegistration).not.toHaveBeenCalled();
+  expect(screen.getByText('Проверьте формат телефона')).toBeTruthy();
+});
+
 it('opens the form directly at /register', () => {
   window.history.replaceState({}, '', '/register');
   render(<App />);

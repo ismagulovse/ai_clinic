@@ -25,6 +25,8 @@ describe('registration validation', () => {
     expect(validateRegistration(valid, today)).toEqual({});
     expect(validateRegistration({ ...valid, phone: '+7 (999) 123-45-67', email: '' }, today)).toEqual({});
     expect(validateRegistration({ ...valid, phone: '12x', email: valid.email }, today).phone).toBeTruthy();
+    expect(validateRegistration({ ...valid, phone: '---', email: valid.email }, today).phone).toBeTruthy();
+    expect(validateRegistration({ ...valid, phone: '()', email: valid.email }, today).phone).toBeTruthy();
     expect(validateRegistration({ ...valid, email: 'bad@@mail' }, today).email).toBeTruthy();
   });
 

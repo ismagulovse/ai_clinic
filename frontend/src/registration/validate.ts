@@ -24,13 +24,14 @@ export function validateRegistration(values: RegistrationValues, today: string):
   else if (!validDate(values.birth_date, today)) errors.birth_date = 'Укажите корректную дату рождения не позже сегодняшнего дня';
   if (values.confirm_password !== values.password) errors.confirm_password = 'Пароли не совпадают';
 
+  const phoneProvided = Boolean(values.phone.trim());
   const phone = normalizedPhone(values.phone);
   const email = values.email.trim();
-  if (!phone && !email) {
+  if (!phoneProvided && !email) {
     errors.phone = 'Укажите телефон или электронную почту';
     errors.email = 'Укажите телефон или электронную почту';
   } else {
-    if (phone && !phonePattern.test(phone)) errors.phone = 'Проверьте формат телефона';
+    if (phoneProvided && !phonePattern.test(phone)) errors.phone = 'Проверьте формат телефона';
     if (email && !emailPattern.test(email)) errors.email = 'Проверьте формат электронной почты';
   }
   return errors;
