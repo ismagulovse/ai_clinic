@@ -24,7 +24,10 @@ packages = ["src/clinic_api"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: requires a separate live MySQL test database"]
+markers = [
+  "integration: requires a separate live MySQL test database",
+  "integration_down: requires the same test MySQL to be stopped externally",
+]
 
 [tool.ruff]
 target-version = "py312"

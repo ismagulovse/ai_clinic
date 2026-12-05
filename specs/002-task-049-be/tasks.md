@@ -22,7 +22,7 @@
 
 - [ ] T005 [US2] Добавить unit-тест `backend/tests/unit/test_health.py` на [контракт](contracts/health.md): 200 при доступной БД, 503 при недоступной, без кэширования успешного ответа и без раскрытия URL; убедиться, что до реализации он падает.
 - [x] T006 [US2] Создать `backend/src/clinic_api/database.py` и `health.py`; через SQLAlchemy и PyMySQL выполнять `SELECT 1` в текущем запросе и вернуть безопасные поля по контракту. Тест T005 проходит.
-- [x] T007 [US2] Создать `backend/tests/integration/test_mysql_health.py` и `backend/tests/conftest.py`: реальная тестовая MySQL даёт 200, недоступный endpoint — 503; `TEST_DATABASE_URL` обязателен, отличается от обычного и указывает на `*_test`. Подключение к иной БД блокируется до запроса.
+- [x] T007 [US2] Создать `backend/tests/integration/test_mysql_health.py` и `backend/tests/conftest.py`: реальная тестовая MySQL даёт 200; после остановки той же БД повторный запрос по тому же URL даёт 503. `TEST_DATABASE_URL` обязателен, имя заканчивается `_test`, идентичность БД сравнивается по host/port/database без учёта логина и параметров. Подключение к обычной БД блокируется до запроса.
 
 **Checkpoint US2**: сервер отличает собственную доступность от MySQL. Соответствие TASK-049-BE, критерий 3; FE получает согласованный контракт.
 

@@ -18,8 +18,10 @@ Checks, in project order:
 ```sh
 uv sync --locked --all-groups
 uv run pytest -m "not integration"
-uv run pytest -m integration
+uv run pytest -m "integration and not integration_down"  # test MySQL running
+# Stop the same test MySQL instance, then run:
+uv run pytest -m integration_down
 uv run ruff check .
 ```
 
-Integration requires `TEST_DATABASE_URL` in the environment or local `.env`. It must use `mysql+pymysql`, differ from `DATABASE_URL`, and name a database ending `_test`. The guard runs before any integration connection. Create that database and grant a test-only account access before running the test. Missing or invalid configuration fails the test. The integration check first needs a successful response from real MySQL, then tests a simulated unavailable endpoint. It creates no clinic tables or medical data.
+Integration requires `TEST_DATABASE_URL` in the environment or local `.env`. Both URLs must use `mysql+pymysql`; the test URL must identify a separate host/port/database and name a database ending `_test`. Different credentials or query parameters do not make one database separate. The guard runs before any integration connection. Create the test database and grant a test-only account access before running the test. Missing or invalid configuration fails the test. Run the first integration command against the real test MySQL, stop that same MySQL instance externally, and run `integration_down` with the unchanged URL to verify HTTP 503. This check creates no clinic tables or medical data.
