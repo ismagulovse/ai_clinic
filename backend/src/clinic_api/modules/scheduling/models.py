@@ -142,11 +142,13 @@ class Appointment(Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint(
-            "status IN ('booked', 'confirmed', 'completed', 'cancelled', 'no_show')",
+            "status COLLATE utf8mb4_bin IN "
+            "('booked', 'confirmed', 'completed', 'cancelled', 'no_show')",
             name="ck_appointment_status",
         ),
         CheckConstraint(
-            "booking_source IN ('patient', 'admin', 'offline', 'live_queue')",
+            "booking_source COLLATE utf8mb4_bin IN "
+            "('patient', 'admin', 'offline', 'live_queue')",
             name="ck_appointment_source",
         ),
     )

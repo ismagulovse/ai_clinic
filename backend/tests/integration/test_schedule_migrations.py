@@ -268,6 +268,22 @@ def test_schedule_revision_preserves_profiles_and_enforces_history(
         3819,
         id=first_id,
     )
+    for invalid_status in ("CANCELLED", "Booked", "NO_SHOW"):
+        _reject(
+            engine,
+            "UPDATE appointment SET status=:status WHERE appointment_id=:id",
+            3819,
+            status=invalid_status,
+            id=first_id,
+        )
+    for invalid_source in ("LIVE_QUEUE", "Patient", "OFFLINE"):
+        _reject(
+            engine,
+            "UPDATE appointment SET booking_source=:source WHERE appointment_id=:id",
+            3819,
+            source=invalid_source,
+            id=first_id,
+        )
 
     valid = dict(
         patient_id=patient_id,

@@ -71,11 +71,13 @@ def upgrade() -> None:
         sa.UniqueConstraint("request_id", name="uq_appointment_request_id"),
         sa.UniqueConstraint("active_slot_id", name="uq_appointment_active_slot"),
         sa.CheckConstraint(
-            "status IN ('booked', 'confirmed', 'completed', 'cancelled', 'no_show')",
+            "status COLLATE utf8mb4_bin IN "
+            "('booked', 'confirmed', 'completed', 'cancelled', 'no_show')",
             name="ck_appointment_status",
         ),
         sa.CheckConstraint(
-            "booking_source IN ('patient', 'admin', 'offline', 'live_queue')",
+            "booking_source COLLATE utf8mb4_bin IN "
+            "('patient', 'admin', 'offline', 'live_queue')",
             name="ck_appointment_source",
         ),
         sa.ForeignKeyConstraint(

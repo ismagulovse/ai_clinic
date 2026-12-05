@@ -1,6 +1,6 @@
 """Schema contract for schedule slots and appointment history."""
 
-from sqlalchemy import Computed, UniqueConstraint
+from sqlalchemy import CheckConstraint, Computed, UniqueConstraint
 
 from clinic_api.models import Base
 
@@ -39,6 +39,17 @@ def test_policy_ownership_has_composite_foreign_key() -> None:
         "insurance_policy.patient_id",
         "insurance_policy.policy_id",
     ) in composite_targets
+
+
+def test_appointment_values_use_case_sensitive_checks() -> None:
+    table = Base.metadata.tables["appointment"]
+    checks = {
+        constraint.name: str(constraint.sqltext)
+        for constraint in table.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+    assert "status COLLATE utf8mb4_bin IN" in checks["ck_appointment_status"]
+    assert "booking_source COLLATE utf8mb4_bin IN" in checks["ck_appointment_source"]
 
 
 def test_slot_has_doctor_start_unique_and_valid_interval() -> None:
