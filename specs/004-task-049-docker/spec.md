@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/TASK-049-DOCKER`
 **Created**: 2026-12-05
-**Status**: реализовано и проверено; ожидает независимого ревью и приёмки студента
+**Status**: реализовано, проверено и принято студентом 2026-12-05; слияние в `main` разрешено
 **Input**: [TASK-049-DOCKER](../../Lab-3/Задачи/TASK-049-DOCKER.md), исходная [TASK-049](../../Lab-3/Задачи/TASK-049.md), [стек](../../planning/stack.md).
 
 ## User Scenarios & Testing
