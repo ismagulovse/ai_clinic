@@ -1,6 +1,8 @@
 """Server-only configuration loaded from environment or a local .env file."""
 
-from pydantic import SecretStr, model_validator
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -17,6 +19,16 @@ class Settings(BaseSettings):
 
     database_url: SecretStr
     environment: str = "local"
+    clinic_timezone: str = "Europe/Moscow"
+
+    @field_validator("clinic_timezone")
+    @classmethod
+    def valid_clinic_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError("invalid clinic timezone") from exc
+        return value
 
 
 class TestSettings(Settings):

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { submitRegistration } from './api';
+import { clinicToday } from './date';
 import type { RegistrationErrors, RegistrationResult, RegistrationValues } from './types';
 import { toPayload, validateRegistration } from './validate';
 
@@ -12,13 +13,6 @@ const errorMessage: Record<Extract<RegistrationResult, { kind: 'error' }>['reaso
   invalid_registration: 'Проверьте данные формы и попробуйте ещё раз.',
   unavailable: 'Не удалось создать профиль. Попробуйте позже.',
 };
-
-function localToday(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
 
 export function RegistrationPage() {
   const [values, setValues] = useState<RegistrationValues>(initialValues);
@@ -43,7 +37,7 @@ export function RegistrationPage() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    const found = validateRegistration(values, localToday());
+    const found = validateRegistration(values, clinicToday());
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
@@ -116,7 +110,7 @@ export function RegistrationPage() {
           </div>
           <div className="form-field">
             <label htmlFor="birth-date">Дата рождения</label>
-            <input id="birth-date" name="birth_date" type="date" max={localToday()} required value={values.birth_date} onChange={(event) => change('birth_date', event.target.value)} aria-invalid={Boolean(errors.birth_date)} aria-describedby={errors.birth_date ? 'birth-date-error' : undefined} />
+            <input id="birth-date" name="birth_date" type="date" max={clinicToday()} required value={values.birth_date} onChange={(event) => change('birth_date', event.target.value)} aria-invalid={Boolean(errors.birth_date)} aria-describedby={errors.birth_date ? 'birth-date-error' : undefined} />
             {errors.birth_date && <p className="field-error" id="birth-date-error">{errors.birth_date}</p>}
           </div>
           <div className="form-field">
