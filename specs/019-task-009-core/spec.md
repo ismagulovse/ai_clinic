@@ -1,6 +1,6 @@
 # TASK-009-CORE — спецификация (на утверждение)
 
-**Branch:** `feature/TASK-009-CORE`. **Source:** [TASK-009](../../Lab-3/Задачи/TASK-009.md), утверждённое разделение в соседней ветке `feature/TASK-009` (`specs/015-task-009/dependency-clarification.md`). **Roles:** patient, doctor, admin; анонимный/ограниченный сеанс. **Prerequisites:** принятая 007/051/052 по предлагаемому порядку. **Status:** подробности CORE ждут отдельного решения студента; код не менялся.
+**Branch:** `feature/TASK-009-CORE`. **Source:** [TASK-009](../../Lab-3/Задачи/TASK-009.md), утверждённое разделение в соседней ветке `feature/TASK-009` (`specs/015-task-009/dependency-clarification.md`). **Roles:** patient, doctor, admin; анонимный/ограниченный сеанс. **Prerequisites:** принятая 007/051/052. **Status:** детальный CORE план/матрица утверждены студентом 2026-12-05; код не менялся.
 
 ## Единая политика
 
