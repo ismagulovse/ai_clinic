@@ -73,3 +73,15 @@ Integration requires `TEST_DATABASE_URL` in the environment or local `.env`. Bot
 Revision `006_medical_history` follows `005_auth_session` and adds `visit`, `visit_service`, `lab_result`, `visit_diagnosis`, `prescription`, `medical_document`, `review`, and `deletion_operation`. It creates no clinical API or file storage. `DECIMAL(20,8)` keeps educational measurements exact; document version links stay within one visit and kind. MySQL triggers reject document self-links and keep deletion snapshots and their journal row immutable. The later clinical and deletion tasks must enforce permissions, document content immutability, version acyclicity and operation transitions.
 
 To test the migration, provide an **empty, disposable** database whose name ends in `_test`, set `TEST_DATABASE_URL` to it and `TASK052_DEDICATED_TEST_DB=1`, and keep `DATABASE_URL` pointed elsewhere. From `backend/`, run `uv run pytest -q tests/integration/test_medical_migrations.py`. The test migrates through `005` with fictional rows, applies `006`, checks constraints/triggers and clears only its dedicated database. It refuses a nonempty database. The database account needs permission to create MySQL triggers; a binary-logged test MySQL needs `log_bin_trust_function_creators=1` or equivalent privilege.
+
+## First administrator (TASK-054)
+
+After migrations on a new installation, run the server-only bootstrap command in an interactive terminal:
+
+```sh
+docker compose exec backend python -m clinic_api.bootstrap_admin_cli
+```
+
+Enter the login, full name, position, and initial password only at the prompts. Password input is hidden. Never put the initial password in command arguments, environment variables, shell history, Compose files, or logs. The command refuses noninteractive input, an existing administrator, or an occupied login. It creates the account and profile atomically and cannot reset an existing administrator. On first login, change the initial password before using protected operations.
+
+For TASK-054 integration tests, use an **empty, disposable** MySQL database ending `_test`, distinct from `DATABASE_URL`. Set `TEST_DATABASE_URL` and `TASK054_DEDICATED_TEST_DB=1`, then run `uv run pytest tests/integration/test_bootstrap_admin_mysql.py` from `backend/`. The tests migrate and remove only their dedicated database tables. Use fictional credentials and never target the normal Compose database.
