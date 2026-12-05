@@ -2,10 +2,10 @@
 
 > **For agentic workers:** выполнять шаги из [tasks.md](tasks.md) только после явного утверждения студентом и записи решения в `.ai-log/TASK-007.md`. Использовать проектные `implement-task`, `test-and-fix`, `policy-check`; независимое `code-review` выполняет другой агент.
 
-**Goal:** парольный вход, ограниченный сеанс до смены начального пароля и необратимый для текущего токена выход.  
-**Architecture:** модуль «Доступ» проверяет Argon2id-хеш TASK-002 и выдаёт случайный cookie-токен; MySQL хранит лишь отпечаток, срок и отзыв. React показывает вход, обязательную смену и минимальный раздел по роли. Миграция `auth_session` линейно следует за TASK-051.  
-**Tech Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, MySQL 8.4, `pwdlib[argon2]` из TASK-002; React/TypeScript/Vite.  
-**Spec:** [spec.md](spec.md), [impact.md](impact.md), [контракт](contracts/auth.md), [основания](research.md).  
+**Goal:** парольный вход, ограниченный сеанс до смены начального пароля и необратимый для текущего токена выход.
+**Architecture:** модуль «Доступ» проверяет Argon2id-хеш TASK-002 и выдаёт случайный cookie-токен; MySQL хранит лишь отпечаток, срок и отзыв. React показывает вход, обязательную смену и минимальный раздел по роли. Миграция `auth_session` линейно следует за TASK-051.
+**Tech Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, MySQL 8.4, `pwdlib[argon2]` из TASK-002; React/TypeScript/Vite.
+**Spec:** [spec.md](spec.md), [impact.md](impact.md), [контракт](contracts/auth.md), [основания](research.md).
 **Status:** план утверждён студентом 2026-12-05; реализация после слияния TASK-002/051/003 с фактическим Alembic head `004_immutable_consent_form`.
 
 ## Global Constraints
@@ -37,16 +37,16 @@
 | `backend/src/clinic_api/settings.py` | `PUBLIC_ORIGIN`, TTL 1800 секунд и политика `Secure` по окружению; производственный режим не разрешает `Secure=false` |
 | `backend/tests/unit/test_auth.py`, `test_session_security.py` | ответы/хеш/валидация Origin/cookie/no-store, ограниченный сеанс |
 | `backend/tests/integration/test_auth_mysql.py` | живая отдельная MySQL: токен/отзыв/срок/неактивность/смена/старый пароль и отсутствие секретов |
-| `frontend/src/auth/{api,LoginPage,ChangePasswordPage,AccountPage}.tsx`, `frontend/src/App.tsx`, `styles.css` | безопасный UI и маршруты `/login`, `/change-password`, `/account`, клиент не читает cookie |
-| `frontend/src/tests/auth.test.tsx`, `frontend/src/tests/auth-api.test.ts` | роли, ошибки, pending, browser back, cache-safe загрузка |
-| `docker-compose.yml`, `.env.example`, `frontend/nginx.conf`, README, `docs/current/adr/ADR-006-auth-sessions.md` | публичный origin, локальный режим cookie, no-store для защищённого UI, решение и ограничения |
+| `frontend/src/auth/{api.ts,AuthPages.tsx,navigation.ts}`, `frontend/src/App.tsx`, `styles.css` | безопасный UI и маршруты `/login`, `/change-password`, `/account`, клиент не читает cookie |
+| `frontend/src/tests/{AuthPages.test.tsx,auth-api.test.ts}` | роли, ошибки, pending, browser back, cache-safe загрузка |
+| `docker-compose.yml`, `.env.example`, `frontend/nginx.conf`, README, `docs/current/adr/ADR-006-server-sessions.md` | публичный origin, локальный режим cookie, no-store для защищённого UI, решение и ограничения |
 
 ## Execution
 
 ### 1. Утверждение и миграция
 
-- [ ] Записать явное утверждение этого плана и решений по таблице/TTL/Origin/cookie в журнал **до** кода. Обновить ветку от принятых TASK-002 и TASK-051, сверить интерфейс хешера и Alembic head; при расхождении исправить план до реализации.
-- [ ] Добавить красный metadata-тест таблицы `auth_session` и инварианта отсутствия сырого токена. Добавить модель и ревизию `005_auth_session` после `003`; повторить unit и `alembic heads/check` на отдельной БД. Создать рабочий ADR о серверном отзыве.
+- [x] Записать явное утверждение этого плана и решений по таблице/TTL/Origin/cookie в журнал **до** кода. Обновить ветку от принятых TASK-002/051/003, сверить интерфейс хешера и Alembic head; фактическую цепочку миграций отразить до реализации.
+- [x] Добавить metadata-тест таблицы `auth_session` и инварианта отсутствия сырого токена. Добавить модель и ревизию по цепочке `003_schedule_appointment` → `004_immutable_consent_form` → `005_auth_session`; повторить unit и `alembic heads/check` на отдельной БД. Создать рабочий ADR о серверном отзыве.
 
 ### 2. Проверка пароля и серверный сеанс
 
