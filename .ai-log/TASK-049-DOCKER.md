@@ -18,7 +18,7 @@ Codex desktop, отдельный субагент, модель GPT-6: анал
 
 ## Прочитанный контекст
 
-Исходные карточки TASK-049/BE/FE/DOCKER, `Lab-2/architecture.md`, `Lab-2/policies.md`, `Lab-2/planning/decisions.md`, рабочие архитектура/правила и ADR-001–003, стек, конституция, контракт `/api/health` и план BE из основного worktree. На момент подготовки backend/frontend ещё не были слиты в этот worktree. Затем BE принята студентом и получена из `main` коммитом слияния `ea70a96`.
+Исходные карточки TASK-049/BE/FE/DOCKER, `Lab-2/architecture.md`, `Lab-2/policies.md`, `Lab-2/planning/decisions.md`, рабочие архитектура/правила и ADR-001–003, стек, конституция, контракт `/api/health` и план BE из основного worktree. На момент подготовки backend/frontend ещё не были слиты в этот worktree. Затем BE принята студентом и получена из `main` коммитом слияния `ea70a96`; FE-код получен из локальной ветки `feature/TASK-049-FE` на `a2a212b` до завершения независимого FE-ревью. `main` и чужие worktree не менялись.
 
 ## План агента
 
@@ -58,7 +58,19 @@ Codex desktop, отдельный субагент, модель GPT-6: анал
 - `docker run --rm clinic-backend-test ruff check .` — exit 0.
 - `docker compose --env-file .env.example config --quiet` — exit 0.
 
-Таким образом T004 выполнена. T001 частично выполнена для BE; FE ещё не слита. Совместный `docker compose up`, интеграционные тесты и сохранность тома не проверены. Образы собраны только для backend.
+На этом промежуточном этапе T004 была выполнена; совместный запуск ожидал FE-код.
+
+Совместная проверка с локальным FE-кодом `a2a212b` (2026-12-05):
+
+- Создан локальный игнорируемый `.env` с новыми случайными учебными паролями; значения в Git и журнал не записывались. `docker compose config --quiet` — exit 0.
+- `docker compose up --build -d --wait` — exit 0, клиент, backend и MySQL стали healthy. Страница через `127.0.0.1:8080` вернула HTTP 200; проксированный `/api/health` вернул HTTP 200 и `{"api":"ok","database":"ok"}`.
+- После `docker compose stop db` тот же API вернул HTTP 503 и `{"api":"ok","database":"unavailable"}`. В работающей странице Edge отображалось «Сервер отвечает, база данных недоступна». После `docker compose start db` и `docker compose up -d --wait` API снова вернул HTTP 200.
+- У db и backend нет опубликованных портов в Compose-конфигурации и `docker compose ps`; клиент имеет единственный порт `127.0.0.1:8080`. В скомпилированных клиентских файлах не найдены строки `DATABASE_URL` и `mysql+pymysql`.
+- Безличный маркер `docker_marker.id=1` создан в `clinic_demo_test`, прочитан после обычных `docker compose down` и `docker compose up -d --wait`. Именованный том сохранился; `down --volumes` не выполнялся.
+- `docker build --target test -t clinic-client-test ./frontend` — exit 0; `docker run --rm clinic-client-test` — 15 тестов прошли; `docker run --rm clinic-client-test npm run typecheck` — exit 0.
+- В том же локальном Compose-томе создана отдельная пустая `clinic_integration_test`: BE требует для `TEST_DATABASE_URL` другую БД, даже если обычная `MYSQL_DATABASE` уже оканчивается на `_test`. В backend test-образе на внутренней сети Compose прошёл один интеграционный тест доступной MySQL; после остановки той же MySQL прошёл один тест отказа. БД возвращена, все три сервиса healthy. Учебные реквизиты в вывод не помещались.
+
+FE-ревью ещё идёт и принято замечание по dev proxy. После нового FE-коммита нужно обновить Docker-ветку и повторить затронутые проверки, прежде чем считать T001/T011 и финальную приёмку закрытыми.
 
 ## Замечания независимого рецензента
 
@@ -70,4 +82,4 @@ Codex desktop, отдельный субагент, модель GPT-6: анал
 
 ## Итоговый результат
 
-План утверждён. Независимый Docker scaffold готов и Compose-конфигурация проверена; сборка, совместный запуск и приёмка ждут интеграции BE/FE. Исходная TASK-049 остаётся открытой.
+План утверждён. Docker-образы, совместный запуск и сценарии отказа/сохранности проверены с локальным FE-кодом до завершения его ревью. Требуются обновление принятой FE-правки, перепроверка, независимый Docker review и итоговая приёмка. Исходная TASK-049 остаётся открытой.
