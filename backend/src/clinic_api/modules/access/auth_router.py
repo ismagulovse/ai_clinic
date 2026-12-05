@@ -22,6 +22,12 @@ from clinic_api.modules.access.sessions import (
 
 router = APIRouter()
 _NO_STORE = {"Cache-Control": "no-store"}
+# A fixed, synthetic Argon2id digest equalizes the expensive verify path for
+# unknown and inactive accounts. It is not a usable account credential.
+_DUMMY_PASSWORD_HASH = (
+    "$argon2id$v=19$m=65536,t=3,p=4$oGVCpaWzollSazCAlOTMHQ"
+    "$vq9HfwyxoLXPclb6WVYmQBZGGnwjF3n++oY9inhcqts"
+)
 
 
 class LoginInput(BaseModel):
@@ -60,12 +66,13 @@ def login(data: LoginInput, request: Request) -> JSONResponse:
         user = db.scalar(
             select(UserAccount).where(UserAccount.login == data.login.strip())
         )
-        if (
-            user is None
-            or not user.is_active
-            or not data.password
-            or not verify_password(data.password, user.password_hash)
-        ):
+        candidate_hash = (
+            user.password_hash
+            if user is not None and user.is_active
+            else _DUMMY_PASSWORD_HASH
+        )
+        password_valid = verify_password(data.password, candidate_hash)
+        if user is None or not user.is_active or not password_valid:
             raise AuthError(401, "invalid_credentials", "Неверный логин или пароль")
         token = issue_session(db, user.user_id, utc_now())
         role = user.role

@@ -11,6 +11,7 @@ from sqlalchemy import create_engine, func, inspect, select
 from sqlalchemy.orm import Session
 
 from clinic_api.main import create_app
+from clinic_api.modules.access import auth_router as auth_module
 from clinic_api.modules.access.models import AuthSession, UserAccount
 from clinic_api.modules.access.passwords import hash_password
 from clinic_api.modules.access.sessions import utc_now
@@ -80,12 +81,25 @@ def _login(client: TestClient, login: str, password: str = PASSWORD):
     )
 
 
-def test_invalid_inactive_and_origin_do_not_create_session(auth_app):
+def test_invalid_inactive_and_origin_do_not_create_session(auth_app, monkeypatch):
     app, engine = auth_app
+    verified_hashes: list[str] = []
+    real_verify = auth_module.verify_password
+
+    def trace_verify(plain: str, digest: str) -> bool:
+        verified_hashes.append(digest)
+        return real_verify(plain, digest)
+
+    monkeypatch.setattr(auth_module, "verify_password", trace_verify)
     with TestClient(app) as client:
         unknown = _login(client, "missing007")
         wrong = _login(client, "patient007", "wrong")
         inactive = _login(client, "inactive007")
+        assert len(verified_hashes) == 3
+        assert (
+            verified_hashes[0] == verified_hashes[2] == auth_module._DUMMY_PASSWORD_HASH
+        )
+        assert verified_hashes[1] != auth_module._DUMMY_PASSWORD_HASH
         assert [response.status_code for response in (unknown, wrong, inactive)] == [
             401
         ] * 3
