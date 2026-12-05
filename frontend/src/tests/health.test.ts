@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchHealth } from '../api/health';
-import { healthUrl } from '../config';
+import { apiUrl, healthUrl } from '../config';
 
 describe('health URL', () => {
   it('uses same-origin by default and accepts only a bare API origin', () => {
     expect(healthUrl('')).toBe('/api/health');
     expect(healthUrl('http://127.0.0.1:8000')).toBe('http://127.0.0.1:8000/api/health');
     expect(healthUrl('https://user:pass@example.com/private')).toBe('/api/health');
+    expect(apiUrl('/api/health', 'https://example.com')).toBe('https://example.com/api/health');
   });
 });
 
