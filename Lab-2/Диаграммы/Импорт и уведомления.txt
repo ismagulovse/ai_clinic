@@ -1,0 +1,95 @@
+Table user_account {
+  user_id bigint [pk, not null]
+  login varchar [not null, unique]
+  password_hash varchar [not null]
+  role varchar [not null, note: 'patient, doctor, admin']
+  is_active boolean [not null]
+  two_factor_enabled boolean [not null]
+}
+
+Table patient {
+  patient_id bigint [pk, not null]
+  patient_number varchar [not null, unique]
+  user_id bigint [unique]
+  full_name varchar [not null]
+  birth_date date [not null]
+  phone varchar
+  email varchar
+  archived_at datetime
+}
+
+Table appointment {
+  appointment_id bigint [pk, not null]
+  patient_id bigint [not null]
+  slot_id bigint [not null, note: 'Связь с schedule_slot из диаграммы 1']
+  policy_id bigint [note: 'Связь с insurance_policy из диаграммы 2']
+  status varchar [not null]
+  reason text
+  policy_status_at_booking varchar
+  policy_checked_at datetime
+  created_at datetime [not null]
+  archived_at datetime
+}
+
+Table lab_result {
+  result_id bigint [pk, not null]
+  visit_service_id bigint [not null, note: 'Связь с visit_service из диаграммы 1']
+  analyte_code varchar [not null]
+  result_value decimal [not null]
+  result_unit varchar [not null]
+  collected_on date [not null]
+  recorded_at datetime [not null]
+
+  indexes {
+    (visit_service_id, analyte_code, collected_on) [unique]
+  }
+}
+
+Table import_batch {
+  batch_id bigint [pk, not null]
+  uploaded_by bigint [not null]
+  file_name varchar [not null]
+  file_sha256 varchar [not null]
+  uploaded_at datetime [not null]
+  status varchar [not null]
+
+ }
+
+Table import_row {
+  row_id bigint [pk, not null]
+  batch_id bigint [not null]
+  row_number integer [not null]
+  raw_payload json [not null]
+  status varchar [not null, note: 'pending, imported, duplicate, error, conflict']
+  error_message text
+  result_id bigint
+
+  indexes {
+    (batch_id, row_number) [unique]
+  }
+}
+
+Table notification {
+  notification_id bigint [pk, not null]
+  patient_id bigint [not null]
+  appointment_id bigint
+  result_id bigint
+  event_key varchar [not null, unique]
+  kind varchar [not null]
+  channel varchar [not null]
+  recipient_contact varchar [not null]
+  scheduled_at datetime [not null]
+  status varchar [not null, note: 'pending, sent, failed, cancelled']
+  attempt_count integer [not null]
+  sent_at datetime
+  last_error text
+}
+
+Ref: user_account.user_id - patient.user_id [delete: restrict]
+Ref: appointment.patient_id > patient.patient_id [delete: restrict]
+Ref: import_batch.uploaded_by > user_account.user_id [delete: restrict]
+Ref: import_row.batch_id > import_batch.batch_id [delete: restrict]
+Ref: import_row.result_id > lab_result.result_id [delete: restrict]
+Ref: notification.patient_id > patient.patient_id [delete: restrict]
+Ref: notification.appointment_id > appointment.appointment_id [delete: restrict]
+Ref: notification.result_id > lab_result.result_id [delete: restrict]

@@ -1,0 +1,75 @@
+@startuml
+!theme plain
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam nodesep 18
+skinparam ranksep 55
+title Варианты использования АС «Клиника»
+
+actor "Пациент" as Patient
+actor "Врач" as Doctor
+actor "Администратор" as Admin
+
+rectangle "АС «Клиника»" {
+  usecase "Пройти регистрацию" as Register
+  usecase "Подписать обязательные\nсогласия" as Consent
+  usecase "Войти в систему" as Login
+  usecase "Посмотреть свободные слоты" as Slots
+  usecase "Оформить запись на приём" as Book
+  usecase "Проверить доступность\nвыбранного слота" as CheckSlot
+  usecase "Посмотреть историю посещений" as History
+  usecase "Посмотреть свои\nрезультаты анализов" as Results
+  usecase "Оставить отзыв после визита" as Feedback
+  usecase "Посмотреть расписание врача" as Schedule
+  usecase "Оформить результаты приёма" as Visit
+  usecase "Выписать рецепт" as Issue
+  usecase "Распечатать рецепт" as Print
+  usecase "Изменить расписание врачей" as EditSchedule
+  usecase "Распечатать направление" as Referral
+  usecase "Загрузить результаты анализов" as Import
+  usecase "Проверить формат файла" as Validate
+  usecase "Сопоставить результаты\nс пациентами и визитами" as Match
+  usecase "Сформировать отчёт в PDF" as Report
+  usecase "Архивировать и удалять\nустаревшие данные" as Archive
+  usecase "Изменить роль пользователя" as Roles
+}
+
+Patient -- Register
+Patient -- Login
+Patient -- Slots
+Patient -- Book
+Patient -- History
+Patient -- Results
+Patient -- Feedback
+Doctor -- Login
+Doctor -- Schedule
+Doctor -- History
+Doctor -- Visit
+Doctor -- Issue
+Doctor -- Print
+Admin -- Login
+Admin -- Slots
+Admin -- Schedule
+Admin -- Book
+Admin -- Print
+Admin -- EditSchedule
+Admin -- Referral
+Admin -- Import
+Admin -- Report
+Admin -- Archive
+Admin -- Roles
+
+Register ..> Consent : <<include>>
+Book ..> CheckSlot : <<include>>
+Import ..> Validate : <<include>>
+Import ..> Match : <<include>>
+Issue .left.> Visit : <<extend>>\n[врач решил выписать рецепт]
+
+legend bottom
+  include — обязательная часть базового варианта.
+  extend — дополнительное действие при указанном условии.
+  Сопоставление строк выполняется после успешной проверки формата.
+endlegend
+@enduml
+
