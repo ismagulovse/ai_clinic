@@ -30,7 +30,9 @@ for path in Path('docs/current/diagrams').glob('*'):
         source = path.read_text(encoding='utf-8-sig')
         assert source.count('{') == source.count('}'), path
         assert 'user_id bigint [not null, unique]' in source, path
-        print(f'DBML: {path.name} braces and patient account constraint pass')
+        appointment = re.search(r'Table appointment\s*\{([^}]*)\}', source, re.S)
+        assert appointment and re.search(r'policy_id\s+bigint\s+\[not null', appointment.group(1)), path
+        print(f'DBML: {path.name} braces, patient account and required booking policy pass')
 
 doc = Document('docs/current/ТЗ.docx')
 body = '\n'.join(p.text for p in doc.paragraphs)

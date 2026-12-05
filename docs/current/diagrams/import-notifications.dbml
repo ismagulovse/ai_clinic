@@ -23,7 +23,7 @@ Table appointment {
   patient_id bigint [not null]
   slot_id bigint [not null, note: 'Связь с schedule_slot из диаграммы 1']
   service_id bigint [not null, note: 'Услуга выбранного врача из диаграммы 1']
-  policy_id bigint [note: 'Связь с insurance_policy из диаграммы 2']
+  policy_id bigint [not null, note: 'Обязательная связь с insurance_policy из диаграммы 2']
   status varchar [not null]
   reason text
   late_notice_at datetime

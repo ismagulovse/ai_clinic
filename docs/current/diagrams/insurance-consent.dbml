@@ -48,7 +48,7 @@ Table appointment {
   patient_id bigint [not null]
   slot_id bigint [not null]
   service_id bigint [not null, note: 'Услуга выбранного врача; связь показана на листе визита']
-  policy_id bigint
+  policy_id bigint [not null]
   status varchar [not null]
   reason text
   late_notice_at datetime [note: 'Ожидаемая неявка, слот сохраняется']

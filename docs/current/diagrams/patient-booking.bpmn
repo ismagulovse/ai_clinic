@@ -52,8 +52,9 @@
       <bpmn:incoming>C_1</bpmn:incoming>
       <bpmn:outgoing>C_2</bpmn:outgoing>
     </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Change_Allowed" name="Запись активна и начало впереди?" default="C_Closed" />
     <bpmn:exclusiveGateway id="Before_60" name="До начала не менее 60 минут?" default="C_Late">
-      <bpmn:incoming>C_2</bpmn:incoming>
+      <bpmn:incoming>C_Active</bpmn:incoming>
       <bpmn:outgoing>C_Early</bpmn:outgoing>
       <bpmn:outgoing>C_Late</bpmn:outgoing>
     </bpmn:exclusiveGateway>
@@ -71,14 +72,21 @@
     <bpmn:endEvent id="End_Late" name="Ожидаемая неявка отмечена">
       <bpmn:incoming>C_4</bpmn:incoming>
     </bpmn:endEvent>
+    <bpmn:task id="Show_Change_Refusal" name="Сообщить, что закрытую или прошедшую запись менять нельзя" />
+    <bpmn:endEvent id="End_Change_Refused" name="Запись не изменена" />
     <bpmn:sequenceFlow id="C_1" sourceRef="Start_Change" targetRef="Check_Time" />
-    <bpmn:sequenceFlow id="C_2" sourceRef="Check_Time" targetRef="Before_60" />
+    <bpmn:sequenceFlow id="C_2" sourceRef="Check_Time" targetRef="Change_Allowed" />
+    <bpmn:sequenceFlow id="C_Active" name="Да" sourceRef="Change_Allowed" targetRef="Before_60">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${active &amp;&amp; minutesUntilStart &gt; 0}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="C_Closed" name="Нет" sourceRef="Change_Allowed" targetRef="Show_Change_Refusal" />
     <bpmn:sequenceFlow id="C_Early" name="Да" sourceRef="Before_60" targetRef="Cancel_Booking">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${minutesUntilStart &gt;= 60}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="C_Late" name="Нет" sourceRef="Before_60" targetRef="Mark_Late" />
     <bpmn:sequenceFlow id="C_3" sourceRef="Cancel_Booking" targetRef="End_Cancelled" />
     <bpmn:sequenceFlow id="C_4" sourceRef="Mark_Late" targetRef="End_Late" />
+    <bpmn:sequenceFlow id="C_5" sourceRef="Show_Change_Refusal" targetRef="End_Change_Refused" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Process_Booking">
     <bpmndi:BPMNPlane id="BPMNPlane_Process_Booking" bpmnElement="Process_Booking">
@@ -92,22 +100,22 @@
         <dc:Bounds x="325" y="30" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Booking_Allowed_di" bpmnElement="Booking_Allowed" isMarkerVisible="true">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
+        <dc:Bounds x="600" y="45" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Save_Booking_di" bpmnElement="Save_Booking">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
+        <dc:Bounds x="725" y="30" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Show_Confirmation_di" bpmnElement="Show_Confirmation">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
+        <dc:Bounds x="875" y="30" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Booked_di" bpmnElement="End_Booked">
-        <dc:Bounds x="957" y="52" width="36" height="36" />
+        <dc:Bounds x="1057" y="52" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Show_Refusal_di" bpmnElement="Show_Refusal">
-        <dc:Bounds x="625" y="170" width="100" height="80" />
+        <dc:Bounds x="725" y="170" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Refused_di" bpmnElement="End_Refused">
-        <dc:Bounds x="807" y="192" width="36" height="36" />
+        <dc:Bounds x="907" y="192" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Start_Change_di" bpmnElement="Start_Change">
         <dc:Bounds x="57" y="332" width="36" height="36" />
@@ -116,19 +124,19 @@
         <dc:Bounds x="175" y="310" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Before_60_di" bpmnElement="Before_60" isMarkerVisible="true">
-        <dc:Bounds x="350" y="325" width="50" height="50" />
+        <dc:Bounds x="450" y="325" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Cancel_Booking_di" bpmnElement="Cancel_Booking">
-        <dc:Bounds x="475" y="310" width="100" height="80" />
+        <dc:Bounds x="575" y="310" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Cancelled_di" bpmnElement="End_Cancelled">
-        <dc:Bounds x="657" y="332" width="36" height="36" />
+        <dc:Bounds x="757" y="332" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Mark_Late_di" bpmnElement="Mark_Late">
-        <dc:Bounds x="475" y="450" width="100" height="80" />
+        <dc:Bounds x="575" y="450" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Late_di" bpmnElement="End_Late">
-        <dc:Bounds x="657" y="472" width="36" height="36" />
+        <dc:Bounds x="757" y="472" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="B_1_di" bpmnElement="B_1">
         <di:waypoint x="93" y="70" />
@@ -140,28 +148,29 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_3_di" bpmnElement="B_3">
         <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
+        <di:waypoint x="600" y="70" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_Yes_di" bpmnElement="B_Yes">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="625" y="70" />
+        <di:waypoint x="650" y="70" />
+        <di:waypoint x="725" y="70" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_No_di" bpmnElement="B_No">
-        <di:waypoint x="525" y="95" />
-        <di:waypoint x="525" y="210" />
-        <di:waypoint x="625" y="210" />
+        <di:waypoint x="650" y="70" />
+        <di:waypoint x="688" y="70" />
+        <di:waypoint x="688" y="210" />
+        <di:waypoint x="725" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_4_di" bpmnElement="B_4">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="775" y="70" />
+        <di:waypoint x="825" y="70" />
+        <di:waypoint x="875" y="70" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_5_di" bpmnElement="B_5">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="957" y="70" />
+        <di:waypoint x="975" y="70" />
+        <di:waypoint x="1057" y="70" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="B_6_di" bpmnElement="B_6">
-        <di:waypoint x="725" y="210" />
-        <di:waypoint x="807" y="210" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="907" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="C_1_di" bpmnElement="C_1">
         <di:waypoint x="93" y="350" />
@@ -172,21 +181,47 @@
         <di:waypoint x="350" y="350" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="C_Early_di" bpmnElement="C_Early">
-        <di:waypoint x="400" y="350" />
-        <di:waypoint x="475" y="350" />
+        <di:waypoint x="500" y="350" />
+        <di:waypoint x="575" y="350" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="C_Late_di" bpmnElement="C_Late">
-        <di:waypoint x="375" y="375" />
-        <di:waypoint x="375" y="490" />
-        <di:waypoint x="475" y="490" />
+        <di:waypoint x="500" y="350" />
+        <di:waypoint x="538" y="350" />
+        <di:waypoint x="538" y="490" />
+        <di:waypoint x="575" y="490" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="C_3_di" bpmnElement="C_3">
-        <di:waypoint x="575" y="350" />
-        <di:waypoint x="657" y="350" />
+        <di:waypoint x="675" y="350" />
+        <di:waypoint x="757" y="350" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="C_4_di" bpmnElement="C_4">
-        <di:waypoint x="575" y="490" />
-        <di:waypoint x="657" y="490" />
+        <di:waypoint x="675" y="490" />
+        <di:waypoint x="757" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Change_Allowed_di" bpmnElement="Change_Allowed">
+        <dc:Bounds x="325" y="325" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Show_Change_Refusal_di" bpmnElement="Show_Change_Refusal">
+        <dc:Bounds x="425" y="420" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Change_Refused_di" bpmnElement="End_Change_Refused">
+        <dc:Bounds x="575" y="574" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="C_Active_di" bpmnElement="C_Active">
+        <di:waypoint x="375" y="350" />
+        <di:waypoint x="450" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_Closed_di" bpmnElement="C_Closed">
+        <di:waypoint x="375" y="350" />
+        <di:waypoint x="400" y="350" />
+        <di:waypoint x="400" y="460" />
+        <di:waypoint x="425" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="C_5_di" bpmnElement="C_5">
+        <di:waypoint x="525" y="460" />
+        <di:waypoint x="550" y="460" />
+        <di:waypoint x="550" y="592" />
+        <di:waypoint x="575" y="592" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

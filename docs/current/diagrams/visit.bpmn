@@ -33,11 +33,11 @@
       <bpmn:outgoing>V_6</bpmn:outgoing>
       <bpmn:timerEventDefinition />
     </bpmn:intermediateCatchEvent>
-    <bpmn:serviceTask id="Lock_For_NoShow" name="Заблокировать запись и проверить отсутствие начатого визита">
+    <bpmn:serviceTask id="Lock_For_NoShow" name="Заблокировать запись; повторно проверить состояние и присутствие пациента">
       <bpmn:incoming>V_6</bpmn:incoming>
       <bpmn:outgoing>V_7</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Can_NoShow" name="Приём ещё не начат?" default="V_AlreadyStarted" />
+    <bpmn:exclusiveGateway id="Can_NoShow" name="Пациент отсутствует и приём не начат?" default="V_AlreadyStarted" />
     <bpmn:serviceTask id="Mark_NoShow" name="Отметить фактическую неявку и закрыть доступ">
       <bpmn:incoming>V_NoShowAllowed</bpmn:incoming>
       <bpmn:outgoing>V_8</bpmn:outgoing>
@@ -45,7 +45,7 @@
     <bpmn:endEvent id="End_NoShow" name="Неявка подтверждена">
       <bpmn:incoming>V_8</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="End_CareContinues" name="Неявка не отмечена; приём продолжается" />
+    <bpmn:endEvent id="End_CareContinues" name="Неявка не отмечена; пациент пришёл или запись закрыта" />
     <bpmn:sequenceFlow id="V_1" sourceRef="Start_Visit" targetRef="Patient_Arrived" />
     <bpmn:sequenceFlow id="V_Yes" name="Да" sourceRef="Patient_Arrived" targetRef="Lock_For_Visit">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${arrived}</bpmn:conditionExpression>
@@ -58,7 +58,7 @@
     <bpmn:sequenceFlow id="V_6" sourceRef="Wait_15" targetRef="Lock_For_NoShow" />
     <bpmn:sequenceFlow id="V_7" sourceRef="Lock_For_NoShow" targetRef="Can_NoShow" />
     <bpmn:sequenceFlow id="V_NoShowAllowed" name="Да" sourceRef="Can_NoShow" targetRef="Mark_NoShow">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${notStarted}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${absent &amp;&amp; notStarted &amp;&amp; active}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="V_AlreadyStarted" name="Нет" sourceRef="Can_NoShow" targetRef="End_CareContinues" />
     <bpmn:sequenceFlow id="V_8" sourceRef="Mark_NoShow" targetRef="End_NoShow" />
