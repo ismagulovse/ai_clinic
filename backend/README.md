@@ -51,6 +51,10 @@ TASK051_DEDICATED_TEST_DB=1 uv run pytest -m integration tests/integration/test_
 
 In PowerShell, set `$env:TASK051_DEDICATED_TEST_DB = '1'` before running `uv run pytest -m integration tests/integration/test_schedule_migrations.py`. The Compose runtime applies revision `003_schedule_appointment` automatically on startup; `uv run alembic heads` should list one head. This migration does not implement booking, patient limits, cancellations or notifications.
 
+TASK-007 adds migration `005_auth_session` after TASK-003 `004_immutable_consent_form`. `PUBLIC_ORIGIN` must be the exact browser origin (for Vite development, `http://127.0.0.1:5173`; for Compose it is derived from `CLIENT_PORT`). Local HTTP is allowed only on loopback. Outside local loopback `PUBLIC_ORIGIN` must use HTTPS, which enables `Secure` on the cookie. POST `/api/access/login`, `/change-initial-password`, and `/logout` reject a missing or different `Origin`. The session expires after 30 minutes, is revoked in MySQL on logout and first-password change, and stores only a SHA-256 token fingerprint. Real 2FA remains outside TASK-007.
+
+For live TASK-007 tests, use an initially empty, disposable database ending `_test`, distinct from `DATABASE_URL`; set `TEST_DATABASE_URL` and `TASK007_DEDICATED_TEST_DB=1`, then run `uv run pytest tests/integration/test_auth_mysql.py`. The test creates synthetic accounts and removes only its own tables. The regular Compose database is not a test target.
+
 Checks, in project order:
 
 ```sh
