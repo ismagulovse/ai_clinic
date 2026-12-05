@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/TASK-073`
 **Created**: 2026-12-05
-**Status**: повторное ревью Markdown-правки выполнено; критерий 4 открыт из-за расхождения с BPMN
+**Status**: старая BPMN отозвана из действующего комплекта; согласованность действующего Markdown-сценария и диаграммы ожидает повторного ревью
 **Input**: [TASK-073](../../Lab-3/Задачи/TASK-073.md), [решения Q01–Q13](../../Lab-2/planning/decisions.md), [конституция](../../.specify/memory/constitution.md).
 
 ## User Scenarios & Testing *(mandatory)*
