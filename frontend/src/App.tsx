@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchHealth, type HealthState } from './api/health';
 import { HealthStatus } from './components/HealthStatus';
+import { ConsentPage } from './consents/ConsentPage';
 import { RegistrationPage } from './registration/RegistrationPage';
+import { AccountPage, ChangePasswordPage, LoginPage } from './auth/AuthPages';
+import { TwoFactorDemoPage } from './auth/TwoFactorDemoPage';
+import { demoTwoFactorVerifier } from './auth/demoTwoFactorVerifier';
+import type { TwoFactorVerifier } from './auth/twoFactorVerifier';
 
 function StatusPage() {
   const [state, setState] = useState<HealthState | 'loading'>('loading');
@@ -42,6 +47,18 @@ function StatusPage() {
   );
 }
 
-export default function App() {
-  return window.location.pathname === '/register' ? <RegistrationPage /> : <StatusPage />;
+export default function App({ demoVerifier = demoTwoFactorVerifier }: { demoVerifier?: TwoFactorVerifier | null }) {
+  const [path, setPath] = useState(window.location.pathname);
+  useEffect(() => {
+    const updatePath = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', updatePath);
+    return () => window.removeEventListener('popstate', updatePath);
+  }, []);
+  if (path === '/register') return <RegistrationPage />;
+  if (path === '/consents') return <ConsentPage />;
+  if (path === '/login') return <LoginPage />;
+  if (path === '/change-password') return <ChangePasswordPage />;
+  if (path === '/account') return <AccountPage />;
+  if (path === '/2fa-demo' && demoVerifier) return <TwoFactorDemoPage verifier={demoVerifier} />;
+  return <StatusPage />;
 }

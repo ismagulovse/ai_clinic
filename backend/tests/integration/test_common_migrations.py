@@ -248,7 +248,7 @@ def test_common_revisions_preserve_data_and_enforce_constraints(
         }
 
     with engine.connect() as connection:
-        _alembic(connection, "head")
+        _alembic(connection, "002_doctor_service")
     assert set(inspect(engine).get_table_names()) == set(_TASK_TABLES)
     _insert(
         engine,
@@ -278,7 +278,7 @@ def test_common_revisions_preserve_data_and_enforce_constraints(
         service_id=service_id,
     )
     with engine.connect() as connection:
-        _alembic(connection, "head")
+        _alembic(connection, "002_doctor_service")
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
             == "002_doctor_service"
