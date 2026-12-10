@@ -92,3 +92,5 @@ Enter the login, full name, position, and initial password only at the prompts. 
 For TASK-054 integration tests, use an **empty, disposable** MySQL database ending `_test`, distinct from `DATABASE_URL`. Set `TEST_DATABASE_URL` and `TASK054_DEDICATED_TEST_DB=1`, then run `uv run pytest tests/integration/test_bootstrap_admin_mysql.py` from `backend/`. The tests migrate and remove only their dedicated database tables. Use fictional credentials and never target the normal Compose database.
 
 For TASK-005, `POST /api/access/staff` and `GET /api/access/staff` require a full admin session. The API contract is in `specs/017-task-005/contracts/staff-api.md`. Staff change their initial password using the TASK-007 route; the list contains no secrets.
+
+TASK-012 policy API: `GET /api/scheduling/policies` and `POST /api/scheduling/policies` require a full patient session. The contract is `specs/028-task-012/contracts/policies-api.md`. Local booking eligibility is `check_policy_for_booking(db, patient_id, policy_id)`; it verifies ownership and format without an insurer request or status update.

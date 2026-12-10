@@ -23,6 +23,8 @@ AccessAction = Literal[
     "sign_consents",
     "manage_staff",
     "manage_schedule",
+    "read_policy",
+    "manage_policy",
 ]
 ResourceKind = Literal[
     "patient",
@@ -31,6 +33,7 @@ ResourceKind = Literal[
     "appointment",
     "staff_collection",
     "schedule_collection",
+    "policy_collection",
 ]
 
 
@@ -61,6 +64,8 @@ _PAIRS = {
     ("appointment", "start_visit"),
     ("staff_collection", "manage_staff"),
     ("schedule_collection", "manage_schedule"),
+    ("policy_collection", "read_policy"),
+    ("policy_collection", "manage_policy"),
 }
 _ACTIVE = ("booked", "confirmed")
 _WRITE = {"write_diagnosis", "write_prescription", "issue_document"}
@@ -75,7 +80,11 @@ def require_access(
     """Raise a typed refusal unless the current database state permits the action."""
     if principal is None or (resource.kind, action) not in _PAIRS:
         raise AccessDenied("forbidden")
-    collection = resource.kind in {"staff_collection", "schedule_collection"}
+    collection = resource.kind in {
+        "staff_collection",
+        "schedule_collection",
+        "policy_collection",
+    }
     if (resource.id is None) != collection or (
         resource.id is not None and (type(resource.id) is not int or resource.id <= 0)
     ):
@@ -114,6 +123,10 @@ def _require_access(
     ):
         raise AccessDenied("forbidden")
     if resource.kind.endswith("collection"):
+        if resource.kind == "policy_collection":
+            if role != "patient":
+                raise AccessDenied("forbidden")
+            return
         if role != "admin":
             raise AccessDenied("forbidden")
         return
