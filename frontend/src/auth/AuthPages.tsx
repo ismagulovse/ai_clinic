@@ -145,6 +145,7 @@ export function AccountPage() {
       {person.role === 'patient' && <a className="page-link" href="/consents">Подтвердить согласия</a>}
       {person.role === 'patient' && <a className="page-link" href="/policies">Мои полисы</a>}
       {person.role === 'admin' && <a className="page-link" href="/staff">Сотрудники</a>}
+      {person.role === 'admin' && <a className="page-link" href="/admin/cards">Медицинские карты</a>}
       <button type="button" disabled={pending} onClick={() => { void signOut(); }}>{pending ? 'Выходим…' : 'Выйти'}</button>
     </>}
   </Frame>;

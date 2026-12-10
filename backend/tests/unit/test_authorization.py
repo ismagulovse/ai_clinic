@@ -82,6 +82,43 @@ def test_changed_account_or_missing_profile_denied(change):
     assert caught.value.code == "forbidden"
 
 
+@pytest.mark.parametrize("role", ["patient", "doctor", "admin"])
+def test_admin_card_permission_is_admin_only(role):
+    db = Mock()
+    db.get.return_value = SimpleNamespace(
+        user_id=1, role=role, is_active=True, must_change_initial_password=False
+    )
+    db.scalar.return_value = SimpleNamespace(archived_at=None)
+    principal = Principal(1, 1, role, False)
+    resource = ResourceRef("admin_card_collection", None)
+    if role == "admin":
+        require_access(db, principal, "admin_read_card", resource)
+    else:
+        with pytest.raises(AccessDenied) as caught:
+            require_access(db, principal, "admin_read_card", resource)
+        assert caught.value.code == "forbidden"
+
+
+@pytest.mark.parametrize("role", ["patient", "doctor"])
+def test_admin_card_patient_resource_denies_non_admin(role):
+    db = Mock()
+    db.get.side_effect = [
+        SimpleNamespace(
+            user_id=1, role=role, is_active=True, must_change_initial_password=False
+        ),
+        SimpleNamespace(patient_id=7),
+    ]
+    db.scalar.return_value = SimpleNamespace(archived_at=None)
+    with pytest.raises(AccessDenied) as caught:
+        require_access(
+            db,
+            Principal(1, 1, role, False),
+            "admin_read_card",
+            ResourceRef("patient", 7),
+        )
+    assert caught.value.code == "forbidden"
+
+
 def doctor_db(*, linked=None, visit=(8, 4, "completed")):
     db = Mock()
     db.get.return_value = SimpleNamespace(

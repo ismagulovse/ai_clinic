@@ -9,6 +9,7 @@ import { demoTwoFactorVerifier } from './auth/demoTwoFactorVerifier';
 import type { TwoFactorVerifier } from './auth/twoFactorVerifier';
 import { StaffPage } from './staff/StaffPage';
 import { PoliciesPage } from './policies/PoliciesPage';
+import { AdminCardPage } from './medical/AdminCardPage';
 
 function StatusPage() {
   const [state, setState] = useState<HealthState | 'loading'>('loading');
@@ -63,6 +64,7 @@ export default function App({ demoVerifier = demoTwoFactorVerifier }: { demoVeri
   if (path === '/account') return <AccountPage />;
   if (path === '/staff') return <StaffPage />;
   if (path === '/policies') return <PoliciesPage />;
+  if (path === '/admin/cards') return <AdminCardPage />;
   if (path === '/2fa-demo' && demoVerifier) return <TwoFactorDemoPage verifier={demoVerifier} />;
   return <StatusPage />;
 }

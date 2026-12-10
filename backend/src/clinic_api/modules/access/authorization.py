@@ -25,6 +25,7 @@ AccessAction = Literal[
     "manage_schedule",
     "read_policy",
     "manage_policy",
+    "admin_read_card",
 ]
 ResourceKind = Literal[
     "patient",
@@ -34,6 +35,7 @@ ResourceKind = Literal[
     "staff_collection",
     "schedule_collection",
     "policy_collection",
+    "admin_card_collection",
 ]
 
 
@@ -66,6 +68,8 @@ _PAIRS = {
     ("schedule_collection", "manage_schedule"),
     ("policy_collection", "read_policy"),
     ("policy_collection", "manage_policy"),
+    ("admin_card_collection", "admin_read_card"),
+    ("patient", "admin_read_card"),
 }
 _ACTIVE = ("booked", "confirmed")
 _WRITE = {"write_diagnosis", "write_prescription", "issue_document"}
@@ -84,6 +88,7 @@ def require_access(
         "staff_collection",
         "schedule_collection",
         "policy_collection",
+        "admin_card_collection",
     }
     if (resource.id is None) != collection or (
         resource.id is not None and (type(resource.id) is not int or resource.id <= 0)
@@ -167,6 +172,10 @@ def _require_access(
             patient_id, owner_doctor_id, status = row
     if patient_id is None:
         raise AccessDenied("not_found")
+    if action == "admin_read_card":
+        if role != "admin":
+            raise AccessDenied("forbidden")
+        return
     if action in _WRITE or action == "start_visit":
         if (
             role != "doctor"
