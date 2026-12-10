@@ -49,7 +49,7 @@ class ImportRow(Base):
     __tablename__ = "import_row"
     __table_args__ = (
         UniqueConstraint("batch_id", "row_number", name="uq_import_row_batch_number"),
-        CheckConstraint("row_number > 0", name="ck_import_row_number"),
+        CheckConstraint("`row_number` > 0", name="ck_import_row_number"),
         CheckConstraint(
             "status COLLATE utf8mb4_bin IN "
             "('pending', 'imported', 'duplicate', 'error', 'conflict')",

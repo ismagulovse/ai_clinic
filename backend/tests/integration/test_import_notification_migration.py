@@ -189,7 +189,7 @@ def test_import_and_notification_migration_contract(mysql: Engine) -> None:
     )
     row_sql = (
         "INSERT INTO import_row"
-        "(batch_id,row_number,raw_payload,status,result_id,error_message) "
+        "(batch_id,`row_number`,raw_payload,status,result_id,error_message) "
         "VALUES (:batch,:number,:payload,:status,:result,:error)"
     )
     same_hash = "a" * 64

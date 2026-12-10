@@ -57,7 +57,7 @@ def upgrade() -> None:
         sa.UniqueConstraint(
             "batch_id", "row_number", name="uq_import_row_batch_number"
         ),
-        sa.CheckConstraint("row_number > 0", name="ck_import_row_number"),
+        sa.CheckConstraint("`row_number` > 0", name="ck_import_row_number"),
         sa.CheckConstraint(
             "status COLLATE utf8mb4_bin IN "
             "('pending', 'imported', 'duplicate', 'error', 'conflict')",
