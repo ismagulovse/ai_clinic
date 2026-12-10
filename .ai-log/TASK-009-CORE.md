@@ -47,3 +47,23 @@ Git worktree `feature/TASK-009-CORE` от `main` `06ad465`; [impact](../specs/01
 ## Итоговый результат
 
 Детальный CORE пакет утверждён; реализация, приёмка CORE и VERIFY впереди. Исходная TASK-009 открыта.
+
+## Реализация 2026-12-10 — шаг 05
+
+Ветка обновлена до `main` с принятыми TASK-007/052. Сверены `Principal`,
+`require_full_session`, таблицы account, patient, doctor, appointment, slot,
+visit и medical_document. Существенного расхождения с матрицей нет. Добавлен
+read-only `require_access` с повторным чтением account и профиля, точными
+статусами записи, связями ресурсов и deny-by-default. Добавлен контракт
+потребителя в `docs/current/authorization.md`.
+
+План проверок по `planning/verification-waves.md`: сборка backend; unit
+`tests/unit/test_authorization.py`; интеграция на отдельной `*_test` MySQL;
+Ruff и `git diff --check`; адресный сценарий смены роли и двух записей.
+`policy-check` и независимое ревью выполняются отдельно.
+
+Фактически: `uv run pytest tests/unit/test_authorization.py -q` — 19 passed;
+`uv run ruff check` двух изменённых Python-файлов — passed;
+`git diff --check` — passed. `uv run` собрал локальный пакет. `docker ps`
+не показал работающей MySQL, `TEST_DATABASE_URL` не задан. Живые MySQL
+сценарии, независимое ревью и policy-check ещё не выполнены; CORE не принят.
