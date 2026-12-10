@@ -1,6 +1,6 @@
 # Tasks: TASK-039 — каталог услуг
 
-**Source:** [TASK-039](../../Lab-3/Задачи/TASK-039.md); ТЗ пп. 4.1.8/4.3.1 и таблицы 9–11; [Q09](../../Lab-2/planning/decisions.md). **Role:** пациент и администратор читают каталог; серверный модуль «Запись и расписание» владеет данными. **Plan:** [plan.md](plan.md), [spec.md](spec.md), [impact.md](impact.md), [dependency-clarification.md](dependency-clarification.md). **Status:** TASK-052 принята; CORE реализована, адресные проверки прошли, независимое ревью и приёмка ожидаются.
+**Source:** [TASK-039](../../Lab-3/Задачи/TASK-039.md); ТЗ пп. 4.1.8/4.3.1 и таблицы 9–11; [Q09](../../Lab-2/planning/decisions.md). **Role:** пациент и администратор читают каталог; серверный модуль «Запись и расписание» владеет данными. **Plan:** [plan.md](plan.md), [spec.md](spec.md), [impact.md](impact.md), [dependency-clarification.md](dependency-clarification.md). **Status:** TASK-052 принята; CORE реализована, адресные проверки прошли, независимое ревью PASS; приёмка CORE ожидается.
 
 ## Подготовка и зависимости
 
