@@ -79,3 +79,14 @@ To test the migration, provide an **empty, disposable** database whose name ends
 После Alembic существующая команда `python -m clinic_api.seed` в одной транзакции наполняет три учебных акта и четыре услуги. Повтор сохраняет ID; конфликт по фиксированному коду останавливает запуск без перезаписи. `GET /api/scheduling/services` возвращает публичный список; внутренний `get_service_by_code` читает код без создания услуги.
 
 Адресный unit-тест: `pytest -q tests/unit/test_service_catalog.py`. Интеграционный тест требует отдельную пустую MySQL-БД с именем `*_test`, отличную от `DATABASE_URL`; задайте `TEST_DATABASE_URL` и `TASK039_DEDICATED_TEST_DB=1`, затем выполните `pytest -q tests/integration/test_service_catalog_mysql.py`. Тест отказывается работать с непустой БД. По решению студента от 2026-12-10 рутинный Compose-прогон для TASK-039-CORE опущен: Docker не является критерием этой задачи.
+## First administrator (TASK-054)
+
+After migrations on a new installation, run the server-only bootstrap command in an interactive terminal:
+
+```sh
+docker compose exec backend python -m clinic_api.bootstrap_admin_cli
+```
+
+Enter the login, full name, position, and initial password only at the prompts. Password input is hidden. Never put the initial password in command arguments, environment variables, shell history, Compose files, or logs. The command refuses noninteractive input, an existing administrator, or an occupied login. It creates the account and profile atomically and cannot reset an existing administrator. On first login, change the initial password before using protected operations.
+
+For TASK-054 integration tests, use an **empty, disposable** MySQL database ending `_test`, distinct from `DATABASE_URL`. Set `TEST_DATABASE_URL` and `TASK054_DEDICATED_TEST_DB=1`, then run `uv run pytest tests/integration/test_bootstrap_admin_mysql.py` from `backend/`. The tests migrate and remove only their dedicated database tables. Use fictional credentials and never target the normal Compose database.
