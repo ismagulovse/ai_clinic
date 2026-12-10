@@ -44,3 +44,8 @@ def require_full_session(principal: SessionPrincipal) -> Principal:
 
 
 FullPrincipal = Annotated[Principal, Depends(require_full_session)]
+
+
+def require_origin(request: Request) -> None:
+    if request.headers.get("origin") != request.app.state.settings.public_origin:
+        raise AuthError(403, "origin_forbidden", "Недопустимый источник запроса")
