@@ -62,8 +62,34 @@ read-only `require_access` с повторным чтением account и пр�
 Ruff и `git diff --check`; адресный сценарий смены роли и двух записей.
 `policy-check` и независимое ревью выполняются отдельно.
 
-Фактически: `uv run pytest tests/unit/test_authorization.py -q` — 19 passed;
-`uv run ruff check` двух изменённых Python-файлов — passed;
-`git diff --check` — passed. `uv run` собрал локальный пакет. `docker ps`
-не показал работающей MySQL, `TEST_DATABASE_URL` не задан. Живые MySQL
-сценарии, независимое ревью и policy-check ещё не выполнены; CORE не принят.
+Фактически: `uv build --wheel` — собран wheel; `uv run pytest
+tests/unit/test_authorization.py -q` — 19 passed; `uv run pytest
+tests/unit/test_authorization.py tests/integration/test_authorization_mysql.py -q`
+на отдельной пустой `clinic_task009_test` в одноразовом MySQL 8.4 — 20 passed.
+Сценарий проверил вторую действующую запись, `late_notice_at`, `live_queue`,
+закрытые статусы, пациентскую/врачебную/административную матрицу, draft и
+чужие ID, три врачебных write-действия и смену роли/активности. После очистки
+таблиц контейнер остановлен; `uv run pytest -m integration_down
+tests/integration/test_authorization_mysql.py -q` — 1 passed, безопасный отказ
+при недоступной БД. `uv run ruff check` трёх изменённых Python-файлов и
+`git diff --check` — passed. Контейнер запущен напрямую, Compose не прогонялся
+согласно `planning/verification-waves.md`.
+
+### Вывод `policy-check`
+
+Проверены `Lab-2/policies.md`, `Lab-2/architecture.md`, решения Q04/Q05/Q07,
+ADR-001/002/006, исходная TASK-009, контракт CORE и diff ветки. Правило 1
+**выполнено**: guard в модуле доступа, чужие таблицы только читает. Правило 4
+**выполнено в объёме CORE**: матрица, чужой ID и запрет admin на запись
+проверены MySQL; фактические HTTP route остаются VERIFY. Правило 13
+**выполнено**: SQLAlchemy параметры, строковой подстановки входных ID нет.
+Правило 14 **не проверено CORE**: работающая 2FA отсутствует по принятому
+учебному ограничению Q02/TASK-008, guard принимает только полный сеанс 007.
+Правила 2–3, 5–12, 15–16 **не затронуты**: нет браузерных/API изменений,
+бронирования, импорта, уведомлений, резервирования, миграций или удаления.
+Секреты в репозиторий не добавлены; контейнер использовал случайный тестовый
+пароль, синтетические профили, удалён после прогона. Новых зависимостей и
+миграций нет. Нарушений в изменённом объёме не найдено.
+
+Независимое `code-review` и решение студента по его замечаниям ожидаются.
+CORE не принят и не слит; исходная TASK-009 остаётся открытой до VERIFY.
