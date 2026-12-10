@@ -13,7 +13,10 @@ from clinic_api.modules.access.authorization import (
     require_access,
 )
 from clinic_api.modules.access.models import Patient
-from clinic_api.modules.medical_records.admin_read import patient_history, search_patients
+from clinic_api.modules.medical_records.admin_read import (
+    patient_history,
+    search_patients,
+)
 
 router = APIRouter(prefix="/api/medical-records", tags=["medical-records"])
 
@@ -30,7 +33,9 @@ def _guard(
 
 @router.get("/admin/patients")
 def admin_patient_search(
-    request: Request, principal: FullPrincipal, q: str = Query(min_length=1, max_length=255)
+    request: Request,
+    principal: FullPrincipal,
+    q: str = Query(min_length=1, max_length=255),
 ):
     with Session(request.app.state.engine) as db:
         _guard(db, principal, "manage_staff", ResourceRef("staff_collection", None))
