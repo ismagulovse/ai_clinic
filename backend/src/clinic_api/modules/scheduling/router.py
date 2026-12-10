@@ -6,8 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from clinic_api.modules.scheduling.models import Service
+from clinic_api.modules.scheduling.policy_router import router as policy_router
 
 router = APIRouter(prefix="/api/scheduling", tags=["scheduling"])
+router.include_router(policy_router)
 
 
 @router.get("/services")
