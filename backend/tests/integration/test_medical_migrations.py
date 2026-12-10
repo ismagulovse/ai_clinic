@@ -181,7 +181,7 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
         end=datetime(2026, 12, 5, 9, 30),
     )
 
-    upgrade(engine, "head")
+    upgrade(engine, "006_medical_history")
     assert MEDICAL <= set(inspect(engine).get_table_names())
     with engine.begin() as connection:
         assert (
@@ -218,7 +218,7 @@ def test_medical_migration_preserves_rows_and_enforces_contract(mysql: Engine) -
             ).scalar_one()
             == 1
         )
-    upgrade(engine, "head")
+    upgrade(engine, "006_medical_history")
 
     visit = insert(
         engine,
