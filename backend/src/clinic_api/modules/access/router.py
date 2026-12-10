@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from clinic_api.errors import invalid_registration_response
+from clinic_api.modules.access.auth_router import router as auth_router
 from clinic_api.modules.access.consents.router import router as consent_router
 from clinic_api.modules.access.dates import clinic_today
 from clinic_api.modules.access.registration import register_patient
@@ -41,3 +42,4 @@ def register(data: RegistrationInput, request: Request):
 
 
 router.include_router(consent_router)
+router.include_router(auth_router)
