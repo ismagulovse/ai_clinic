@@ -11,6 +11,7 @@ from clinic_api.modules.access.consents.router import router as consent_router
 from clinic_api.modules.access.dates import clinic_today
 from clinic_api.modules.access.registration import register_patient
 from clinic_api.modules.access.schemas import RegistrationCreated, RegistrationInput
+from clinic_api.modules.access.staff_router import router as staff_router
 
 router = APIRouter(prefix="/api/access", tags=["access"])
 
@@ -43,3 +44,4 @@ def register(data: RegistrationInput, request: Request):
 
 router.include_router(consent_router)
 router.include_router(auth_router)
+router.include_router(staff_router)
