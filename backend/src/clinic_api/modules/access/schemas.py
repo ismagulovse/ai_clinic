@@ -3,7 +3,7 @@
 import re
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, StrictInt, field_validator, model_validator
 
 _PHONE = re.compile(r"\+?[0-9]{7,15}\Z")
 _EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+\Z")
@@ -87,3 +87,20 @@ class RegistrationInput(BaseModel):
 class RegistrationCreated(BaseModel):
     patient_number: str
     next_step: str = "consents"
+
+
+class ConsentSigningInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    document_ids: list[StrictInt]
+
+    @field_validator("document_ids")
+    @classmethod
+    def exact_distinct_ids(cls, value: list[int]) -> list[int]:
+        if (
+            len(value) != 3
+            or any(type(item) is not int or item <= 0 for item in value)
+            or len(set(value)) != 3
+        ):
+            raise ValueError("three distinct document ids required")
+        return value

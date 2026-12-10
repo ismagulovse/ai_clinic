@@ -382,7 +382,7 @@ def test_schedule_revision_preserves_profiles_and_enforces_history(
         _reject(engine, statement, 1451, id=identifier)
 
     with engine.connect() as connection:
-        _upgrade(connection, "head")
+        _upgrade(connection, "003_schedule_appointment")
     with engine.begin() as connection:
         assert (
             connection.execute(text("SELECT COUNT(*) FROM appointment")).scalar_one()

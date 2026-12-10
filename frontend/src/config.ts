@@ -1,4 +1,4 @@
-type ApiPath = '/api/health' | '/api/access/register';
+type ApiPath = '/api/health' | '/api/access/register' | '/api/access/consent-documents';
 
 /** Only an optional origin is accepted. Invalid values fall back to same-origin. */
 export function apiUrl(path: ApiPath, baseUrl: string = import.meta.env.VITE_API_BASE_URL || ''): string {
@@ -21,4 +21,8 @@ export function healthUrl(baseUrl?: string): string {
 
 export function registrationUrl(baseUrl?: string): string {
   return apiUrl('/api/access/register', baseUrl);
+}
+
+export function consentsUrl(baseUrl?: string): string {
+  return apiUrl('/api/access/consent-documents', baseUrl);
 }

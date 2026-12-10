@@ -36,3 +36,14 @@ button:disabled { opacity: .55; cursor: wait; }
 .field-hint { margin: 0; color: #536963; font-size: .875rem; }
 .submit-error { padding: 12px; border-radius: 8px; background: #fff3e8; }
 .registration-card button { margin-top: 4px; }
+.consent-card { max-width: 860px; margin-block: 24px; }
+.consent-document { padding-block: 24px; border-top: 1px solid #d9e8e3; }
+.consent-document h2 { margin: 0 0 10px; font-size: 1.25rem; overflow-wrap: anywhere; }
+.consent-meta { margin: 0 0 16px; color: #536963; line-height: 1.5; }
+.consent-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.consent-checkbox { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; font-weight: 650; line-height: 1.5; cursor: pointer; }
+.consent-checkbox input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #176653; }
+.consent-notice { padding: 12px; border-radius: 8px; background: #eaf5f0; line-height: 1.5; }
+.auth-card { margin-block: 24px; }
+.auth-form { display: grid; gap: 18px; }
+.auth-form button { margin-top: 4px; }
