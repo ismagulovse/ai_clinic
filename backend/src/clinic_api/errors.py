@@ -60,6 +60,28 @@ async def registration_validation_error_handler(
             },
             headers={"Cache-Control": "no-store"},
         )
+    if request.url.path == "/api/scheduling/policies":
+        fields = {
+            "policy_type": "invalid_policy_type",
+            "policy_number": "invalid_policy_number",
+            "insurer_name": "invalid_insurer_name",
+        }
+        field = next(
+            (
+                part
+                for issue in error.errors()
+                for part in issue["loc"]
+                if part in fields
+            ),
+            "policy_type",
+        )
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": {"code": fields[field], "message": "Проверьте поля полиса"}
+            },
+            headers={"Cache-Control": "no-store"},
+        )
     return await request_validation_exception_handler(request, error)
 
 
