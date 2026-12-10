@@ -49,6 +49,12 @@ async def registration_validation_error_handler(
             },
             headers={"Cache-Control": "no-store"},
         )
+    if request.url.path == "/api/access/staff":
+        return JSONResponse(
+            status_code=400,
+            content={"error": {"code": "invalid_staff", "message": "Проверьте данные сотрудника"}},
+            headers={"Cache-Control": "no-store"},
+        )
     return await request_validation_exception_handler(request, error)
 
 
