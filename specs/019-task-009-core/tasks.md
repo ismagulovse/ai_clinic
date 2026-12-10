@@ -7,5 +7,5 @@
 - [x] T003 Тесты patient/doctor связи, `booked`/`confirmed`/закрытых статусов, второй актуальной записи, late notice и start_visit; реализованы joins.
 - [x] T004 Тесты medical document provenance/issued и запретов admin на диагноз, назначение, выдачу; реализовано.
 - [x] T005 Живая интеграционная MySQL с безличными fixtures, сменой роли, сбоем и чужими ID; контракт потребителей в `docs/current/`.
-- [ ] T006 Build → unit → integration → static/Ruff → policy-check, журнал, независимое ревью, решение студента по замечаниям, повтор проверок.
+- [x] T006 Build → unit → integration → static/Ruff → policy-check, журнал, независимое ревью, решение студента по замечаниям, повтор проверок.
 - [ ] T007 После приёмки CORE merge в `main`; исходную TASK-009 оставить открытой до отдельной VERIFY после потребителей.
