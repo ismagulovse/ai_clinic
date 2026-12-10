@@ -12,6 +12,11 @@ from clinic_api.modules.access.auth import (
     SessionPrincipal,
     require_origin,
 )
+from clinic_api.modules.access.login_limits import (
+    check_login,
+    clear_failures,
+    record_failure,
+)
 from clinic_api.modules.access.models import AuthSession, UserAccount
 from clinic_api.modules.access.passwords import hash_password, verify_password
 from clinic_api.modules.access.sessions import (
@@ -62,6 +67,15 @@ def _set_cookie(response: Response, token: str, request: Request) -> None:
 @router.post("/login")
 def login(data: LoginInput, request: Request) -> JSONResponse:
     _require_origin(request)
+    secret = request.app.state.settings.login_limit_key
+    key = None
+    if secret is not None:
+        key = check_login(
+            request.app.state.engine,
+            secret.get_secret_value(),
+            data.login.strip(),
+            request.client.host if request.client else "unknown",
+        )
     with Session(request.app.state.engine) as db, db.begin():
         user = db.scalar(
             select(UserAccount).where(UserAccount.login == data.login.strip())
@@ -73,10 +87,14 @@ def login(data: LoginInput, request: Request) -> JSONResponse:
         )
         password_valid = verify_password(data.password, candidate_hash)
         if user is None or not user.is_active or not password_valid:
+            if key is not None:
+                record_failure(request.app.state.engine, key)
             raise AuthError(401, "invalid_credentials", "Неверный логин или пароль")
         token = issue_session(db, user.user_id, utc_now())
         role = user.role
         needs_change = bool(user.must_change_initial_password)
+    if key is not None:
+        clear_failures(request.app.state.engine, key)
     response = JSONResponse(
         content={
             "role": role,

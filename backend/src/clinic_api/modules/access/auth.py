@@ -20,7 +20,10 @@ def auth_error_handler(_request: Request, error: AuthError) -> JSONResponse:
     return JSONResponse(
         status_code=error.status_code,
         content={"error": {"code": error.code, "message": error.message}},
-        headers={"Cache-Control": "no-store"},
+        headers={
+            "Cache-Control": "no-store",
+            **({"Retry-After": "600"} if error.status_code == 429 else {}),
+        },
     )
 
 
