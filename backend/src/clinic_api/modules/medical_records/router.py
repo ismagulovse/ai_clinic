@@ -38,7 +38,9 @@ def admin_patient_search(
     q: str = Query(min_length=1, max_length=255),
 ):
     with Session(request.app.state.engine) as db:
-        _guard(db, principal, "manage_staff", ResourceRef("staff_collection", None))
+        _guard(
+            db, principal, "admin_read_card", ResourceRef("admin_card_collection", None)
+        )
         result = search_patients(db, q)
     return JSONResponse(jsonable_encoder(result), headers={"Cache-Control": "no-store"})
 
@@ -46,7 +48,7 @@ def admin_patient_search(
 @router.get("/admin/patients/{patient_id}")
 def admin_patient_history(patient_id: int, request: Request, principal: FullPrincipal):
     with Session(request.app.state.engine) as db:
-        _guard(db, principal, "read_card", ResourceRef("patient", patient_id))
+        _guard(db, principal, "admin_read_card", ResourceRef("patient", patient_id))
         patient = db.get(Patient, patient_id)
         if patient is None:
             raise AuthError(404, "not_found", "Ресурс недоступен")
