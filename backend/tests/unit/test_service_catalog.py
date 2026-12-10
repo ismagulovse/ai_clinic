@@ -129,6 +129,20 @@ def test_read_only_lookup_and_public_list():
     engine.dispose()
 
 
+def test_lookup_does_not_flush_pending_unknown_service():
+    engine = _engine()
+    with Session(engine) as session:
+        pending = Service(code="MISSING", name="Pending", kind="analysis")
+        session.add(pending)
+        assert get_service_by_code(session, "MISSING") is None
+        assert pending in session.new
+        assert pending.service_id is None
+        session.rollback()
+    with Session(engine) as session:
+        assert get_service_by_code(session, "MISSING") is None
+    engine.dispose()
+
+
 def test_catalog_database_error_is_safe():
     engine = _engine()
     app = create_app()

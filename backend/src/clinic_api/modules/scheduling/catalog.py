@@ -42,7 +42,8 @@ def seed_services(connection: Connection) -> None:
 
 def get_service_by_code(session: Session, code: str) -> Service | None:
     """Read an active service by its exact code without mutating the session."""
-    service = session.scalar(
-        select(Service).where(Service.code == code, Service.archived_at.is_(None))
-    )
+    with session.no_autoflush:
+        service = session.scalar(
+            select(Service).where(Service.code == code, Service.archived_at.is_(None))
+        )
     return service if service is not None and service.code == code else None
