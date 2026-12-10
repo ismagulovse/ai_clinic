@@ -42,3 +42,33 @@ export async function fetchConsentDocuments(signal?: AbortSignal): Promise<Conse
     return { kind: 'error' };
   }
 }
+
+export type ConsentStatus = { complete: boolean; missing: Array<Pick<ConsentDocument, 'id' | 'number' | 'version' | 'title'>> };
+export type ConsentActionResult<T> = { kind: 'ok'; value: T } | { kind: 'login' | 'password' | 'forbidden' | 'changed' | 'incomplete' | 'error' };
+
+export async function fetchConsentStatus(signal?: AbortSignal): Promise<ConsentActionResult<ConsentStatus>> {
+  try {
+    const response = await fetch('/api/access/consents/status', { credentials: 'same-origin', cache: 'no-store', signal });
+    if (response.status === 401) return { kind: 'login' };
+    if (response.status === 403) return { kind: 'forbidden' };
+    if (!response.ok) return { kind: 'error' };
+    const body: unknown = await response.json();
+    if (!body || typeof body !== 'object' || !('complete' in body) || typeof body.complete !== 'boolean' || !('missing' in body) || !Array.isArray(body.missing)) return { kind: 'error' };
+    if (!body.missing.every((item: unknown) => item && typeof item === 'object' && 'id' in item && Number.isSafeInteger(item.id) && 'number' in item && typeof item.number === 'string' && 'version' in item && typeof item.version === 'string' && 'title' in item && typeof item.title === 'string')) return { kind: 'error' };
+    return { kind: 'ok', value: body as ConsentStatus };
+  } catch { return { kind: 'error' }; }
+}
+
+export async function signConsents(ids: number[], signal?: AbortSignal): Promise<ConsentActionResult<true>> {
+  try {
+    const response = await fetch('/api/access/consents', { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ document_ids: ids }) });
+    if (response.status === 401) return { kind: 'login' };
+    if (response.status === 403) return { kind: 'forbidden' };
+    if (response.status === 409) return { kind: 'changed' };
+    if (response.status === 400) return { kind: 'incomplete' };
+    if (!response.ok) return { kind: 'error' };
+    const body: unknown = await response.json();
+    return body && typeof body === 'object' && 'complete' in body && body.complete === true ? { kind: 'ok', value: true } : { kind: 'error' };
+  } catch { return { kind: 'error' }; }
+}

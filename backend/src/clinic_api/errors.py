@@ -38,6 +38,17 @@ async def registration_validation_error_handler(
         return invalid_registration_response()
     if request.url.path in {"/api/access/login", "/api/access/change-initial-password"}:
         return invalid_auth_request_response()
+    if request.url.path == "/api/access/consents":
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": {
+                    "code": "invalid_consents_request",
+                    "message": "Проверьте данные согласий",
+                }
+            },
+            headers={"Cache-Control": "no-store"},
+        )
     return await request_validation_exception_handler(request, error)
 
 
