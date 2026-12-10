@@ -142,6 +142,7 @@ export function AccountPage() {
       <p>Учётная запись № {person.user_id}</p>
       <p>Роль: {person.role === 'patient' ? 'пациент' : person.role === 'doctor' ? 'врач' : 'администратор'}</p>
       {person.role !== 'patient' && <p>Клинические разделы появятся в следующих задачах. Демонстрация второго фактора не предоставляет доступ.</p>}
+      {person.role === 'patient' && <a className="page-link" href="/consents">Подтвердить согласия</a>}
       <button type="button" disabled={pending} onClick={() => { void signOut(); }}>{pending ? 'Выходим…' : 'Выйти'}</button>
     </>}
   </Frame>;

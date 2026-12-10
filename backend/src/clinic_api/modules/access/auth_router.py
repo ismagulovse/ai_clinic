@@ -10,6 +10,7 @@ from clinic_api.modules.access.auth import (
     AuthError,
     FullPrincipal,
     SessionPrincipal,
+    require_origin,
 )
 from clinic_api.modules.access.models import AuthSession, UserAccount
 from clinic_api.modules.access.passwords import hash_password, verify_password
@@ -43,8 +44,7 @@ class PasswordChangeInput(BaseModel):
 
 
 def _require_origin(request: Request) -> None:
-    if request.headers.get("origin") != request.app.state.settings.public_origin:
-        raise AuthError(403, "origin_forbidden", "Недопустимый источник запроса")
+    require_origin(request)
 
 
 def _set_cookie(response: Response, token: str, request: Request) -> None:
