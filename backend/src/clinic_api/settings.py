@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     clinic_timezone: str = "Europe/Moscow"
     public_origin: str = "http://127.0.0.1:8080"
     login_limit_key: SecretStr | None = None
+    trusted_proxy_host: str | None = None
     max_json_bytes: int = 65536
 
     @model_validator(mode="after")
