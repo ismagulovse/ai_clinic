@@ -60,6 +60,32 @@ async def registration_validation_error_handler(
             },
             headers={"Cache-Control": "no-store"},
         )
+    if request.url.path.startswith("/api/access/staff/"):
+        field = next(
+            (
+                part
+                for issue in error.errors()
+                for part in issue["loc"]
+                if part
+                in {"specialty", "full_name", "position", "service_codes", "role"}
+            ),
+            "specialty"
+            if any(
+                "specialty required" in str(issue.get("msg", ""))
+                for issue in error.errors()
+            )
+            else "staff",
+        )
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": {
+                    "code": f"invalid_{field}",
+                    "message": f"Проверьте поле {field}",
+                }
+            },
+            headers={"Cache-Control": "no-store"},
+        )
     if request.url.path == "/api/scheduling/policies":
         fields = {
             "policy_type": "invalid_policy_type",
