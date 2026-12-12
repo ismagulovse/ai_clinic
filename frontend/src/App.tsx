@@ -11,6 +11,7 @@ import { StaffPage } from './staff/StaffPage';
 import { StaffSettingsPage } from './staff/StaffSettingsPage';
 import { PoliciesPage } from './policies/PoliciesPage';
 import { AdminCardPage } from './medical/AdminCardPage';
+import { LabUploadPage } from './imports/LabUploadPage';
 
 function StatusPage() {
   const [state, setState] = useState<HealthState | 'loading'>('loading');
@@ -67,6 +68,7 @@ export default function App({ demoVerifier = demoTwoFactorVerifier }: { demoVeri
   if (path === '/staff/settings') return <StaffSettingsPage />;
   if (path === '/policies') return <PoliciesPage />;
   if (path === '/admin/cards') return <AdminCardPage />;
+  if (path === '/admin/lab-upload') return <LabUploadPage />;
   if (path === '/2fa-demo' && demoVerifier) return <TwoFactorDemoPage verifier={demoVerifier} />;
   return <StatusPage />;
 }

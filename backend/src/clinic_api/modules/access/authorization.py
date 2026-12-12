@@ -26,6 +26,7 @@ AccessAction = Literal[
     "read_policy",
     "manage_policy",
     "admin_read_card",
+    "upload_lab_file",
 ]
 ResourceKind = Literal[
     "patient",
@@ -36,6 +37,7 @@ ResourceKind = Literal[
     "schedule_collection",
     "policy_collection",
     "admin_card_collection",
+    "import_collection",
 ]
 
 
@@ -70,6 +72,7 @@ _PAIRS = {
     ("policy_collection", "manage_policy"),
     ("admin_card_collection", "admin_read_card"),
     ("patient", "admin_read_card"),
+    ("import_collection", "upload_lab_file"),
 }
 _ACTIVE = ("booked", "confirmed")
 _WRITE = {"write_diagnosis", "write_prescription", "issue_document"}
@@ -89,6 +92,7 @@ def require_access(
         "schedule_collection",
         "policy_collection",
         "admin_card_collection",
+        "import_collection",
     }
     if (resource.id is None) != collection or (
         resource.id is not None and (type(resource.id) is not int or resource.id <= 0)
