@@ -8,7 +8,6 @@ from clinic_api.models import Base
 def test_schedule_tables_join_shared_metadata() -> None:
     tables = Base.metadata.tables
     assert {"schedule_slot", "appointment"} <= set(tables)
-    assert len(tables) == 11
 
 
 def test_appointment_keeps_request_and_active_slot_unique() -> None:

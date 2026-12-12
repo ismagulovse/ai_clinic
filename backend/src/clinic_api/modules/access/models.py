@@ -42,6 +42,29 @@ class UserAccount(Base):
     )
 
 
+class AuthSession(Base):
+    __tablename__ = "auth_session"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_auth_session_token_hash"),
+        CheckConstraint("expires_at > created_at", name="ck_auth_session_expiry"),
+    )
+
+    session_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=True
+    )
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "user_account.user_id", name="fk_auth_session_user", ondelete="RESTRICT"
+        ),
+        nullable=False,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class Patient(Base):
     __tablename__ = "patient"
     __table_args__ = (
