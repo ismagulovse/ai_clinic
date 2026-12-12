@@ -80,7 +80,7 @@ export function StaffPage() {
         <button type="submit" disabled={pending}>{pending ? 'Сохраняем…' : 'Создать сотрудника'}</button>
       </form>
       <h2>Список сотрудников</h2>
-      <ul>{staff.map((person) => <li key={person.user_id}>{person.full_name} — {person.role === 'doctor' ? 'Врач' : 'Администратор'}, {person.position}{person.specialty ? `, ${person.specialty}` : ''} ({person.login})</li>)}</ul>
+      <ul>{staff.map((person) => <li key={person.user_id}>{person.full_name} — {person.role === 'doctor' ? 'Врач' : 'Администратор'}, {person.position}{person.specialty ? `, ${person.specialty}` : ''} ({person.login}) <a href={`/staff/settings?id=${person.user_id}`}>Настроить</a></li>)}</ul>
     </>}
   </section></main>;
 }

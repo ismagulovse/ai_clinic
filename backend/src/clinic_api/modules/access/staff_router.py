@@ -12,7 +12,18 @@ from clinic_api.modules.access.authorization import (
     require_access,
 )
 from clinic_api.modules.access.staff import create_staff, list_staff
-from clinic_api.modules.access.staff_schemas import StaffInput, StaffView
+from clinic_api.modules.access.staff_schemas import (
+    StaffInput,
+    StaffSettingsInput,
+    StaffSettingsView,
+    StaffView,
+)
+from clinic_api.modules.access.staff_settings import (
+    StaffChangeConflict,
+    change_staff_settings,
+    get_staff_settings,
+)
+from clinic_api.modules.scheduling.doctor_services import UnknownService
 
 router = APIRouter()
 _NO_STORE = {"Cache-Control": "no-store"}
@@ -51,3 +62,34 @@ def get_staff(request: Request, principal: FullPrincipal):
     return JSONResponse(
         content=[item.model_dump() for item in result], headers=_NO_STORE
     )
+
+
+@router.get("/staff/{user_id}", response_model=StaffSettingsView)
+def get_staff_detail(user_id: int, request: Request, principal: FullPrincipal):
+    with Session(request.app.state.engine) as db:
+        _authorize(db, principal)
+        result = get_staff_settings(db, user_id)
+    if result is None:
+        raise AuthError(404, "staff_not_found", "Сотрудник не найден")
+    return JSONResponse(content=result.model_dump(), headers=_NO_STORE)
+
+
+@router.patch("/staff/{user_id}", response_model=StaffSettingsView)
+def patch_staff_detail(
+    user_id: int,
+    data: StaffSettingsInput,
+    request: Request,
+    principal: FullPrincipal,
+):
+    require_origin(request)
+    try:
+        with Session(request.app.state.engine) as db, db.begin():
+            _authorize(db, principal)
+            result = change_staff_settings(db, user_id, data)
+    except UnknownService:
+        raise AuthError(400, "unknown_service", "Неизвестный код услуги") from None
+    except StaffChangeConflict as exc:
+        raise AuthError(409, exc.code, "Изменение сотрудника невозможно") from None
+    if result is None:
+        raise AuthError(404, "staff_not_found", "Сотрудник не найден")
+    return JSONResponse(content=result.model_dump(), headers=_NO_STORE)
