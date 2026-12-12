@@ -52,6 +52,18 @@ def get_staff_settings(db: Session, user_id: int) -> StaffSettingsView | None:
 def change_staff_settings(
     db: Session, user_id: int, data: StaffSettingsInput
 ) -> StaffSettingsView | None:
+    # Every admin demotion takes the same ordered lock set before its target row.
+    # Locking the target first lets two last-admin demotions deadlock each other.
+    active_admins: list[int] | None = None
+    if data.role == "doctor":
+        active_admins = list(
+            db.scalars(
+                select(UserAccount.user_id)
+                .where(UserAccount.role == "admin", UserAccount.is_active.is_(True))
+                .order_by(UserAccount.user_id)
+                .with_for_update()
+            )
+        )
     account = db.scalar(
         select(UserAccount).where(UserAccount.user_id == user_id).with_for_update()
     )
@@ -64,27 +76,29 @@ def change_staff_settings(
         select(AdminProfile).where(AdminProfile.user_id == user_id).with_for_update()
     )
     if account.role == "doctor" and data.role == "admin" and doctor is not None:
+        # Lock the parent slots before checking appointments. InnoDB's FK check
+        # then blocks a concurrent insert into these slots until commit.
+        slot_ids = list(
+            db.scalars(
+                select(ScheduleSlot.slot_id)
+                .where(ScheduleSlot.doctor_id == doctor.doctor_id)
+                .order_by(ScheduleSlot.slot_id)
+                .with_for_update()
+            )
+        )
         active = db.scalar(
             select(Appointment.appointment_id)
-            .join(ScheduleSlot, ScheduleSlot.slot_id == Appointment.slot_id)
             .where(
-                ScheduleSlot.doctor_id == doctor.doctor_id,
+                Appointment.slot_id.in_(slot_ids),
                 Appointment.status.in_(("booked", "confirmed")),
             )
             .limit(1)
+            .with_for_update()
         )
         if active is not None:
             raise StaffChangeConflict("active_appointments")
     if account.role == "admin" and data.role == "doctor":
-        active_admins = list(
-            db.scalars(
-                select(UserAccount.user_id)
-                .where(UserAccount.role == "admin", UserAccount.is_active.is_(True))
-                .order_by(UserAccount.user_id)
-                .with_for_update()
-            )
-        )
-        if account.is_active and len(active_admins) <= 1:
+        if account.is_active and active_admins is not None and len(active_admins) <= 1:
             raise StaffChangeConflict("last_admin")
     if data.role == "doctor":
         if doctor is None:
