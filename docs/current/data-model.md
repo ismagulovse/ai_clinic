@@ -183,3 +183,7 @@ TASK-053 добавляет `import_batch`, `import_row` и `notification` ре�
 ## Дополнение TASK-057-CORE: счётчик входа
 
 Модуль «Доступ» владеет `login_failure`: `pair_key CHAR(64) PK` — HMAC от нормализованного логина и адреса, `failures INT NOT NULL`, `window_start DATETIME NOT NULL`. Таблица не связана FK с `user_account`, чтобы одинаково учитывать неизвестные логины. Сырой логин и адрес в ней не хранятся. Ревизия `008_login_failure` следует за `007_import_notification`.
+
+### Учебная проверка полиса (TASK-013)
+
+Внутренний `PolicyVerifier` модуля `scheduling` возвращает `unknown`, `active`, `inactive` или `error` вместе со временем и источником. `EducationalFormatVerifier` проверяет только формат номера, не обращается к страховщику и для допустимого номера возвращает `unknown`. `refresh_policy_check` внутри транзакции вызывающего кода обновляет только текущие поля `insurance_policy.check_status`, `checked_at`, `check_source`; снимки в существующих `appointment` не меняет. Причина ошибки находится в результате вызова и не хранится в таблице.
