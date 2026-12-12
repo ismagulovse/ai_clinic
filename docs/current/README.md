@@ -21,6 +21,7 @@
 | [ADR-003](adr/ADR-003-client-server.md) | [ADR-003](../../Lab-2/adr/ADR-003-client-server.md) | локальный HTTP и требование HTTPS, офлайн-заявки, учебные адаптеры |
 | [ADR-004](adr/ADR-004-laboratory-import.md) | [ADR-004](../../Lab-2/adr/ADR-004-laboratory-import.md) | запрет импорта в архивный визит и границы уведомлений |
 | [ADR-005](adr/ADR-005-educational-security-and-integrations.md) | [решения Q03/Q08/Q10/Q12](../../Lab-2/planning/decisions.md) | учебные отклонения по защите, удалению и внешним интеграциям |
+| [ADR-006](adr/ADR-006-server-sessions.md) | [утверждённый план TASK-007](../../specs/012-task-007/plan.md) | серверный отзыв cookie-сеанса, срок 30 минут и точный Origin; локальный HTTP ограничен loopback |
 | [Диаграмма использования](diagrams/use-cases.drawio) | [исходная диаграмма](../../Lab-2/Диаграммы/Диаграмма%20использования%20v2.drawio) | роли пациента/врача/администратора, учебные 2FA/SMS/страховщик, услуга врача |
 | [BPMN записи](diagrams/patient-booking.bpmn) | [исходная BPMN](../../Lab-2/Диаграммы/Самостоятельная%20запись%20пациента%28BPMN%29.bpmn) | проверки бронирования, отмена за 60 минут, позднее оповещение |
 | [Сценарий и Mermaid-диаграмма приёма](visit-process.md) | [Q04–Q05](../../Lab-2/planning/decisions.md) | действующий процесс ЛР №4: отказ до открытия карты, неявка и прекращение доступа |

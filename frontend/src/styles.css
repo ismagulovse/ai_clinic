@@ -44,3 +44,6 @@ button:disabled { opacity: .55; cursor: wait; }
 .consent-checkbox { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; font-weight: 650; line-height: 1.5; cursor: pointer; }
 .consent-checkbox input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #176653; }
 .consent-notice { padding: 12px; border-radius: 8px; background: #eaf5f0; line-height: 1.5; }
+.auth-card { margin-block: 24px; }
+.auth-form { display: grid; gap: 18px; }
+.auth-form button { margin-top: 4px; }
