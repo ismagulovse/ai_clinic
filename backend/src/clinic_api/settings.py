@@ -1,5 +1,6 @@
 """Server-only configuration loaded from environment or a local .env file."""
 
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import SecretStr, field_validator, model_validator
@@ -20,6 +21,50 @@ class Settings(BaseSettings):
     database_url: SecretStr
     environment: str = "local"
     clinic_timezone: str = "Europe/Moscow"
+    public_origin: str = "http://127.0.0.1:8080"
+    login_limit_key: SecretStr | None = None
+    trusted_proxy_host: str | None = None
+    max_json_bytes: int = 65536
+
+    @model_validator(mode="after")
+    def valid_login_limit_key(self) -> "Settings":
+        if self.login_limit_key is None:
+            if self.environment != "local":
+                raise ValueError("LOGIN_LIMIT_KEY is required outside local mode")
+            return self
+        if len(self.login_limit_key.get_secret_value()) < 32:
+            raise ValueError("LOGIN_LIMIT_KEY must have at least 32 characters")
+        return self
+
+    @field_validator("max_json_bytes")
+    @classmethod
+    def valid_max_json_bytes(cls, value: int) -> int:
+        if value <= 0:
+            raise ValueError("MAX_JSON_BYTES must be positive")
+        return value
+
+    @model_validator(mode="after")
+    def valid_public_origin(self) -> "Settings":
+        parsed = urlsplit(self.public_origin)
+        if (
+            not parsed.scheme
+            or not parsed.hostname
+            or parsed.path
+            or parsed.query
+            or parsed.fragment
+            or parsed.username
+            or parsed.password
+        ):
+            raise ValueError("PUBLIC_ORIGIN must be a bare origin")
+        if parsed.scheme == "https":
+            return self
+        if (
+            self.environment == "local"
+            and parsed.scheme == "http"
+            and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+        ):
+            return self
+        raise ValueError("PUBLIC_ORIGIN requires HTTPS outside local loopback")
 
     @field_validator("clinic_timezone")
     @classmethod

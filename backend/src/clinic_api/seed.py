@@ -3,6 +3,7 @@
 from sqlalchemy import create_engine
 
 from clinic_api.modules.access.consents.seed import seed_consents
+from clinic_api.modules.scheduling.catalog import seed_services
 from clinic_api.settings import Settings
 
 
@@ -11,6 +12,7 @@ def main() -> None:
     try:
         with engine.begin() as connection:
             seed_consents(connection)
+            seed_services(connection)
     finally:
         engine.dispose()
 

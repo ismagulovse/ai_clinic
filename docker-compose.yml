@@ -25,6 +25,10 @@ services:
       DATABASE_URL: "mysql+pymysql://${MYSQL_USER:?Set MYSQL_USER in .env}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db:3306/${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}"
       ENVIRONMENT: local
       CLINIC_TIMEZONE: "${CLINIC_TIMEZONE:-Europe/Moscow}"
+      PUBLIC_ORIGIN: "http://127.0.0.1:${CLIENT_PORT:-8080}"
+      TRUSTED_PROXY_HOST: client
+      LOGIN_LIMIT_KEY: "${LOGIN_LIMIT_KEY:?Set a stable random LOGIN_LIMIT_KEY outside Git}"
+      MAX_JSON_BYTES: "${MAX_JSON_BYTES:-65536}"
     depends_on:
       db:
         condition: service_healthy
