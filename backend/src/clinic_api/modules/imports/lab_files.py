@@ -131,6 +131,9 @@ def parse_lab_file(
                 key: cells[index] if index < len(cells) else ""
                 for index, key in enumerate(HEADERS)
             }
+            extra_cells = cells[len(HEADERS) :]
+            for index, value in enumerate(extra_cells, start=len(HEADERS) + 1):
+                raw[f"__extra_field_{index}"] = value
             parsed.append((line, raw, "Неверное число полей"))
             continue
         raw = dict(zip(HEADERS, cells, strict=True))
