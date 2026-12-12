@@ -8,6 +8,7 @@ import { TwoFactorDemoPage } from './auth/TwoFactorDemoPage';
 import { demoTwoFactorVerifier } from './auth/demoTwoFactorVerifier';
 import type { TwoFactorVerifier } from './auth/twoFactorVerifier';
 import { StaffPage } from './staff/StaffPage';
+import { StaffSettingsPage } from './staff/StaffSettingsPage';
 import { PoliciesPage } from './policies/PoliciesPage';
 import { AdminCardPage } from './medical/AdminCardPage';
 import { LabUploadPage } from './imports/LabUploadPage';
@@ -64,6 +65,7 @@ export default function App({ demoVerifier = demoTwoFactorVerifier }: { demoVeri
   if (path === '/change-password') return <ChangePasswordPage />;
   if (path === '/account') return <AccountPage />;
   if (path === '/staff') return <StaffPage />;
+  if (path === '/staff/settings') return <StaffSettingsPage />;
   if (path === '/policies') return <PoliciesPage />;
   if (path === '/admin/cards') return <AdminCardPage />;
   if (path === '/admin/lab-upload') return <LabUploadPage />;
