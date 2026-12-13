@@ -13,3 +13,4 @@
 **/coverage/
 **/.coverage
 .worktrees/
+screenshots/.chrome-profile/
